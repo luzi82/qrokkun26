@@ -1,0 +1,98 @@
+Pv40／Pv41 正常難度 teacher-free PPO 正式結果與結案
+建立時間：2026-11-19T03:26:31.774033+08:00；Asia/Hong_Kong；Unix 1795029991。
+狀態：兩臂正式計算及既有獨立驗證均已完成；本次整理文件結案。
+本紀錄取代預註冊「PLANNED／FORMAL NOT STARTED」的現況，保留其計畫歷史與固定比較。
+預註冊：2026-11-19-1795022860-pv40-pv41-teacher-free-ppo-preregistration.txt。
+
+一、主要結論
+在匹配的單一 training seed17、1000 updates／20000 episodes 預算下，移除 teacher 的結果明確為負。
+Pv40、Pv41 相對舊 Pv37 的 PRIMARY BEST 配對95% CI均完全小於0，不能寫成未證實差異。
+對應 terminal1000 比較亦均完全為負；此窗口與預算下，teacher 訓練項提供 substantial benefit。
+Pv41−Pv40 的 BEST與terminal CI均跨0，未證實提高PPO係數有益，也不證明等價。
+這不是 teacher 普遍必要、所有PPO皆無能力，或 actor 沒有學習的證明。
+
+二、介入、初始化與可歸因範圍
+舊Pv37 actor＝1×(0.65 hardCE＋0.35 softCE)＋0.3 PPO_loss−0.005 entropy。
+Pv40 actor＝0.3 PPO_loss−0.005 entropy；是保留其餘設定的 teacher 訓練項移除消融。
+Pv41 actor＝1.0 PPO_loss−0.005 entropy；同時移除teacher及改PPO係數，不能單歸因於teacher。
+兩臂均無teacher labels、模仿CE、label agreement、teacher action override、search或auxiliary更新。
+沿用P35網路、正常Gv36 clock0、frozen stochastic Sv24 u980；測試均為純NN。
+344維／raw input64／hidden472、H12無參數運動學clearance與原filter保留，沒有特徵變更。
+兩臂同用原Pv37未訓練u0全部actor／critic權重，各自fresh actor Adam與critic Adam。
+u0 full-state SHA256：fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+非warm-trained初始化；是seed17 fan-in84嵌入344、額外欄位為0，非原生344隨機初始化。
+其餘lr、GAE、reward、epochs4、minibatch512、clip0.2及cap7200均沿預註冊。
+
+三、固定選模與評估
+每臂1000 updates×20完整episodes；training seeds100000..119999，W10 CPU whole-episode。
+u0及每10更新共101個checkpoint／validation，驗證固定16 seeds600000..600015。
+以validation total_frames嚴格增加才更新BEST，同分取最早；沒有依final改選模型。
+PRIMARY各自BEST對舊Pv37 BEST u160；SECONDARY各自terminal1000對舊Pv37 terminal1000。
+對照是原Pv37，非Pv38 BEST u190；僅重用凍結舊資料，未重跑對照。
+每個BEST／terminal各一次64集final，seeds800000..800063、cap7200、P argmax。
+S stochastic offset24000000；共同已見窗口，非fresh heldout或新泛化驗證。
+差值均為候選減對照存活秒數（frames/60），依相同seed配對。
+95% percentile bootstrap CI：seed17、10000 draws；六組CI已由父程序獨立從raw重算。
+
+四、PRIMARY：驗證選定BEST的final結果（秒）
+舊Pv37 BEST u160：69.965625。
+Pv40 BEST u980：26.0432291667；差−43.9223958333。
+Pv40−Pv37 95% CI：[−47.6526888021, −40.1803776042]。
+Pv41 BEST u590：26.1018229167；差−43.8638020833。
+Pv41−Pv37 95% CI：[−47.4823307292, −40.1506901042]。
+兩組PRIMARY的整段CI均負，支持此匹配條件下teacher移除帶來大幅劣化。
+
+五、SECONDARY與跨臂描述性比較（秒）
+舊Pv37 terminal1000：70.72265625。
+Pv40 terminal1000：23.7364583333；差−46.9861979167。
+Pv40−Pv37 terminal 95% CI：[−50.8419270833, −43.2132747396]。
+Pv41 terminal1000：22.1888020833；差−48.5338541667。
+Pv41−Pv37 terminal 95% CI：[−52.3218945313, −44.8806315104]。
+Pv41−Pv40 BEST：+0.05859375；95% CI：[−2.72693359375, 2.97402994792]。
+Pv41−Pv40 terminal：−1.54765625；95% CI：[−4.44282552083, 1.23229817708]。
+兩個跨臂CI皆跨0；不能依這些final結果事後挑Pv41 BEST或terminal作較佳策略。
+
+六、確有學習與推論限制
+固定同16個validation seeds，兩臂u0均4.2708333333秒。
+Pv40 validation BEST u980＝27.5614583333秒；terminal1000＝25.4864583333秒。
+Pv41 validation BEST u590＝27.140625秒；terminal1000＝21.1572916667秒。
+已知選模窗口顯示policy確有學習，但正式對照結果仍遠低於teacher baseline。
+不能把4.27秒validation與約26秒final當成配對增益，兩者窗口不同。
+不由選中點推造完整曲線峰值、漸近失敗、機制或PPO超參數最優的證明。
+只有一個training seed17；bootstrap反映evaluation seeds不確定性，不是training seed重複。
+負CI是此已見窗口及固定訓練條件下的強條件證據，不能擴張為普遍模仿學習優越論。
+
+七、實際完成、成本與資源閉合
+正式queue於2026-11-19T01:29:47.029190+08:00啟動，固定Pv40 train＋final後才Pv41。
+Pv40 run：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-012957-pv40。
+Pv41 run：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-022118-pv41。
+queue結束：2026-11-19T03:20:38.054100+08:00，formal-queue-exit.json returncode0。
+兩臂均1000 updates／20000 episodes、101 checkpoint／eval、各2×64 final；實際train／final exit0。
+各臂訓練20000 death、0 censored；完整完成，非forced stop或partial。
+Pv40 frames＝16565814；ordinary actor／critic各131412 optimizer steps，無aux。
+Pv41 frames＝19741810；ordinary actor／critic各156216 optimizer steps，無aux。
+每臂含controller、train與final端到端wall：Pv40 3070.2893953秒；Pv41 3548.9001572秒。
+移除teacher後軌跡較早死亡、frames及steps較少；介入包含固定episode預算下的整套學習動態。
+相同updates／episodes不等於精確frame匹配或compute-equivalent；不以host batch_s／ppo_s當獨占GPU成本。
+queue全域32小時、各臂16小時為SAFETY MAX，非ETA、owner完成要求或必須用滿的預算。
+queue deadline為2026-11-20T09:29:47.029190+08:00；兩臂均早於各自deadline完成。
+各臂workers.json與final-workers.json各10個唯一CPU PID，frozen S核對、cuda_initialized=false。
+train統計由closed綁定，final另存，未以final統計取代train統計。
+既有驗證摘要記錄GPU已釋放、owned groups absent；queue無errors／owner_stop／殘留group或zombie。
+
+八、證據身分與核對界線
+證據根：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-005755-pv40-pv41-no-teacher。
+核心摘要formal-results-verified.json verified=true；序列與退出見formal-queue/queue.json及formal-queue-exit.json。
+各run的manifest／closed／status、1000行updates.jsonl、101個evaluation及final／final-status為實際數值來源。
+workers／final-workers與updates timings保存實際資源帳；舊Pv37對應manifest／closed／final raw亦保留。
+生產source commit：e5684147ab8821f835579885658353fd5db26894。
+預註冊commit：a734d01ed2afb8f5d71eec4055bb7cc2726438b5。
+既有獨立核對涵蓋75個生產檔hash、215個舊control pins不變及每臂101個checkpoint檔案hash。
+父程序已在GB10從本地副本strict-load各臂u0／BEST／terminal三個選定模型，核對finite tensors與actor／critic改變。
+亦確認u0空Adam及terminal Adam steps對應上述計數；這不代表strict-load全部101個模型。
+上述tensor／hash／配對CI獨立驗證為既存完成證據，本次只讀JSON／文字整理，未重新載入checkpoint或評估。
+
+九、結案決策
+本次僅新增結果日誌並追加README與版本紀錄；歷史計畫、舊報告及陰性結論保留。
+兩臂不自動晉升、不改版本名稱或回滾Pv40；未授權successor、追加預算、seed scan或重新評估。
+此結果結束本次teacher ablation科學問題的固定比較；不新增機制研究或係數搜尋要求。
