@@ -1,0 +1,15 @@
+{
+  "updates": 1000,
+  "cap": 7200,
+  "hidden": 472,
+  "workers": 10,
+  "seed": 17,
+  "initial_state_sha": "fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0",
+  "episodes": 20,
+  "teacher_enabled": false,
+  "entropy_coef": 0.005,
+  "ppo_weight_mode": "fixed",
+  "launch_ready": false,
+  "version": "Pv41",
+  "ppo_weight": 1.0
+}
