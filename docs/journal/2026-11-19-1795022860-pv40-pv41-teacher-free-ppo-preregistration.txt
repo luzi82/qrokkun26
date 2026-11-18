@@ -1,0 +1,112 @@
+Pv40／Pv41 正常難度 teacher-free PPO 正式實驗預註冊
+建立時間：2026-11-19T01:27:40.908340+08:00；Asia/Hong_Kong；Unix 1795022860。
+狀態：Pv40 PLANNED／FORMAL NOT STARTED；Pv41 PLANNED／FORMAL NOT STARTED。
+本文件固定科學問題、比較與停止界線；兩臂尚無正式結果，陰性結果可接受。
+擁有者已授權兩個固定正式實驗；正式啟動仍須先完成必要閘門並提交本預註冊。
+本次只新增本日誌及附加 README.md、docs/AGENT_VERSIONS.md；不改歷史結論。
+
+一、研究問題與可歸因範圍
+基礎為原 Pv37m、正常 Gv36 clock=0；不採 Pv39 hard-start40／E40。
+原 Pv37 actor：1×(0.65 hardCE＋0.35 softCE)＋0.3 PPO_loss−0.005 entropy。
+Pv40 actor：0.3 PPO_loss−0.005 entropy。
+Pv41 actor：1.0 PPO_loss−0.005 entropy。
+兩臂移除所有 teacher 訓練標籤、模仿 CE、label agreement 與相關目標計算。
+保留 H12 無參數運動學 clearance／安全輸入特徵及原 filter；非移除感知資訊。
+任何訓練、驗證、final 階段均不使用 teacher action override、search 或 auxiliary 更新。
+Pv40 vs Pv37 是匹配設定下移除 teacher 訓練項的消融。
+Pv41 vs Pv37 同時改變 PPO 相對 entropy 比例，不可歸因為單純移除 teacher。
+Pv41 vs Pv40 是固定 PPO 係數介入；對應 BEST／terminal 比較僅描述性。
+係數不正規化至總和1；不預言 PPO=1 較佳，也不宣稱 Adam 尺度等價。
+只有 training seed17；不能推出跨訓練種子族群的普遍因果結論。
+
+二、匹配初始化與固定演算法
+網路沿 Pv37m：344 維特徵、raw input64、H12、hidden472；不加 H1。
+使用原 Pv37 未訓練 u0 全部 actor／critic 權重及 bias；非 warm-trained 模型。
+初始化是 seed17 的 fan-in84 權重嵌入344，額外欄位為0，非原生344隨機初始化。
+u0 full-state SHA256：fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+兩臂與原對照完全相同初始權重；各自 fresh actor Adam／critic Adam、RNG 與產物。
+critic 維持原獨立 Adam 的 MSE；actor lr=0.0003、critic lr=0.001、eps=1e-8。
+epochs=4、minibatch=512、clip=0.2、actor／critic max grad norm=1。
+gamma=0.9995、lambda=0.999、reward_scale=0.05；舊 reward 定義不變。
+S 固定為 frozen stochastic Sv24 u980，不更新參數。
+S state SHA256：3db671ed476886b8e9640beff0e0724a66b1a72263b55be2e988078061e69b63。
+
+三、訓練、選模與預定比較
+各臂1000 updates×20完整 episodes，共20000 episodes；W10 big-pin CPU whole-episode P／S。
+僅 learner 使用 CUDA；workers 保持 CPU、frozen S，不初始化 CUDA。
+第u次更新種子100000+(u−1)×20起20個，總窗口100000..119999。
+P stochastic offset=26000000；S training stochastic offset=25000000。
+每集最多7200 real frames=120秒；截尾標記 censored 並保留 bootstrap。
+兩臂相同 episode／update 預算；NN 動作可能令 frames、optimizer steps、CPU／GPU成本不同。
+在u0及10,20,..1000儲存與正常驗證，共101個checkpoint／驗證邊界。
+驗證16集 seeds600000..600015；P argmax／S stochastic offset=24000000。
+依驗證 total_frames 嚴格大於才更新 BEST；相同分數取最早更新。
+PRIMARY：各新臂自己的驗證選定 BEST vs 原 Pv37 selected BEST u160。
+SECONDARY：各新臂 terminal1000 vs 原 Pv37 terminal1000。
+原對照不是 Pv38 BEST190；新臂 BEST 更新目前 UNKNOWN，不由 smoke 推定。
+每個選定 BEST／terminal 各僅一次64集 final，seeds800000..800063。
+final 正常 clock0、cap7200、P argmax／S stochastic offset=24000000，純 NN。
+若同臂 BEST=terminal1000，重用同一次實體評估，不重跑64集。
+這是共同「先前已見」窗口，只作描述性比較，非 fresh heldout 或泛化證明。
+舊對照僅重用封存 metadata／逐集 raw records；不額外訓練或重評估。
+每個對應比較按種子計算 candidate-minus-control 的存活秒差，再配對 bootstrap。
+bootstrap seed17、10000 draws、95% percentile CI；依 frames/60 計算秒。
+追加 Pv41−Pv40 對應 BEST 及 terminal，使用相同配對程序，明列描述性。
+CI跨0記為未證實差異，不證明等價；不虛構最小效果門檻或 promotion 條件。
+不得看 final 換 BEST、調權重、掃種子、依評分提早停止或追加適應性預算。
+
+四、封存來源、輸入與舊對照身分
+證據根目錄：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-005755-pv40-pv41-no-teacher
+擁有者契約：上述根目錄 owner-contract.json；本預註冊不取代舊實驗歷史。
+不可變已提交生產程式 commit：e5684147ab8821f835579885658353fd5db26894。
+新75檔生產 source digest：e4ae2dd368241a100a2fc5a9c29184413ad873fc9da93d0eb4b9acb733320d7f。
+逐檔完整SHA見 code-commit.json；包括動態使用的舊版本依賴，排除文件／tests。
+新 archive：上述根目錄 deployment-source.tar；git-free，明確綁定上述 commit。
+archive SHA256：46cfe22ae967687e7801d81e84d79deb7ab7948522dd5af3c818fa91c761e680。
+部署來源：/home/ovm-hms-bot/projects/qrokkun26/execution_snapshots/20261119-005755-pv40-pv41-no-teacher
+生產入口：qrokkun_ai/v40/run.py、qrokkun_ai/v41/run.py；final 分別為各版本 final.py。
+固定契約：qrokkun_ai/v40/contract.json、qrokkun_ai/v41/contract.json。
+舊對照根目錄：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37
+舊 code commit：e032de5ec7091937db7007f4b881705b0ce17350。
+舊 source digest：0978f56b8902fb93a665cd5be5164c7bb3ed19d178efbc16613eb12a151c8fb3。
+舊 source.tar SHA256：77ff970e3c86773ce510e3308e8e46d2e9b59266dd96c7854a58f313df05d780。
+control-pins.json 凍結完整215個舊對照 pins；含101 checkpoint及101 validation與閉合／final等。
+此215 pins保留舊來源及數值協定身分，不要求舊 source digest 等於新指紋。
+原 Pv37 u0輸入：舊對照 checkpoint-000000.pt。
+u0 file SHA256：29ea7b509f17462c0d58a02031398fc9037294dcef6d159e652185a2c49a2135。
+此檔案封裝 hash可不同於Pv38 u0；相同權重身分以完整 fd355 state hash界定。
+S輸入：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261111-1040-sv24-seed17-u1000/best.pt
+S file SHA256：554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0。
+本機輸入副本：/home/ovm-hms-bot/projects/qrokkun26/pv40_pv41_inputs/20261119-005755-pv40-pv41-no-teacher
+input-copied.json 僅證明檔案複製及hash核對，當時 tensors_loaded=false。
+所有需要 torch load 的輸入先複製到執行機本地並核對檔案hash，避免NAS直接載入。
+101個checkpoint的檔案hash覆蓋核對，與選定模型 strict-load／tensor state核對分別記錄。
+舊manifest／closed／best／final及BEST160驗證metadata已讀；無讀取checkpoint二進位內容。
+
+五、啟動閘門與目前可讀證據
+必要條件含來源封存／pins、獨立 constructor＋S state、原 Pv37 C0 normal16逐種子一致。
+另須兩臂CUDA mini optimizer、worker stats及來源gates；CPU tests不能證明CUDA可用。
+已讀 normal-u0-verified.json：verified=true，獨立constructor、原Pv37state、fresh Adam均核對。
+其16逐集 seeds／frames／death／censored／bootstrap紀錄可讀，worker_count=10、無CUDA初始化。
+已讀 gates-verified.json：兩臂各2次非正式CUDA更新returncode0、actor／critic改變。
+該紀錄亦確認無teacher metrics、S未變、compact archive核對、未存取final seeds。
+已讀 runtime-gates-result.json：success=true、returncode0、errors／stop／group_members／zombies皆空。
+host-preflight.json記錄CUDA可用及當時空間；不是未來正式各臂GPU idle證明。
+父程序報告focused CPU 30 passed／5.47秒；已讀full-parent.stdout為602 passed／30 skipped／223.84秒。
+上述屬啟動工程證據，不構成新模型強度、正式1000完成或新BEST的證據。
+
+六、有界序列與中止契約
+固定序列：Pv40 train＋final完成後，才可Pv41 train＋final；無平行正式兩臂。
+正式queue啟動前須新PREREG commit及必要gates核對；本次不stage／commit／push或啟動。
+每臂啟動前獨立GPU idle及pins／source preflight；各有獨立絕對hard deadline。
+全域32小時SAFETY MAX只在實際queue launch固定；不是owner完成要求、ETA或必須用滿。
+各臂deadline=min(global deadline, actual arm start＋16小時)。
+訓練截止為該臂deadline前1小時；最後1小時final，含最後120秒清理保留。
+截止時未達1000只能記partial／失敗，不可宣告完整1000成功。
+正式queue／arm實際起迄日期目前UNKNOWN；以實際HKT runstamp記錄，不回填或猜deadline。
+任何failure、owner STOP、pin mismatch、GPU busy或程序群未清乾淨均阻止後續階段／下一臂。
+不得自動retry、resume、重設queue配額或啟動successor；記錄全部已觀察失敗並必要清理。
+各臂獨立owned runs／Adam／RNG／checkpoints；完整10個唯一PID的train workers stats須保存。
+final stats另檔 final-workers.json，不覆寫train workers.json與閉合證據。
+報告實際端到端wall、frames、optimizer steps及資源帳；host batch_s／ppo_s不是獨占GPU成本。
+不以美化profiling作新增閘門；無正式結果、無虛構測量、無強度或晉升宣稱。
