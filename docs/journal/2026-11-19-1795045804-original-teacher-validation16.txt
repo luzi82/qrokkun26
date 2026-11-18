@@ -1,0 +1,68 @@
+原始運動學 teacher：無 Player NN 的 validation16 診斷結果
+紀錄建立：2026-11-19 07:50:04 HKT；Unix 1795045804。
+既有評估啟動：2026-11-19 06:56:19.178719 HKT；Unix 1795042579.1787188。
+本文件依已完成原始證據補記；建立時間與評估時間分列，沒有重跑。
+分類：DIAGNOSTIC；不是新 Pv 版本、訓練、新 NN 模型或 successor。
+
+協定與控制器
+P 使用原始 v21 compute_kinematic_expert_targets 的 hard target_actions。
+base_logits=None；horizon=12；top_k=12；safety margin 保留函式預設值。
+觀測為 v35 filtered64；正常難度 Gv36／Pv37 的正規化整數快取 P 座標。
+P 沒有 NN 建構、載入或 forward；沒有 optimizer、backprop 或搜尋。
+沒有新增 teacher 修正，亦沒有 soft sampling；直接採原始硬目標動作。
+「無 NN」只指 P；S 仍是凍結 NN Sv24 u980，以舊 stochastic 模式運作。
+S 在 CPU 上每回合使用 seed + 24000000 的獨立 generator。
+S 檔案 SHA256：554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0
+S 前後 state SHA256：3db671ed476886b8e9640beff0e0724a66b1a72263b55be2e988078061e69b63
+固定 validation seeds 600000..600015，共16回合；normal clock 起點0。
+每回合 cap=7200 frames；60 frames/s，對應真實遊戲時間120秒。
+本次是 validation16，不是 heldout64 或 final64。
+
+實際執行身分與完成狀態
+實際評估來源 commit：e5684147ab8821f835579885658353fd5db26894。
+使用不可變75檔來源封存；與原執行匹配的 Torch 2.11 CPU 路徑。
+套件版本記錄為 2.11.0+cu128；實際 device=cpu、cpu_only=true，未用 GPU。
+來源樹 SHA256：e4ae2dd368241a100a2fc5a9c29184413ad873fc9da93d0eb4b9acb733320d7f
+結果 status=complete；外層 returncode=0、reason=normal，無存活或殭屍子行程。
+probe 自身 wall_seconds=40.3760918秒；外層執行耗時=40.7239916秒。
+來源未改；S_unchanged=true，all_gradients_absent=true；parent-verified 為 true。
+本次文件核對僅解析 JSON 與逐列算術，未載入 Torch、模型或啟動回合。
+
+逐 seed 實測：frames；秒數顯示至小數兩位；death／censored 為原始旗標。
+600000: frames=3884, seconds=64.73, death=true, censored=false
+600001: frames=3347, seconds=55.78, death=true, censored=false
+600002: frames=3498, seconds=58.30, death=true, censored=false
+600003: frames=3777, seconds=62.95, death=true, censored=false
+600004: frames=2093, seconds=34.88, death=true, censored=false
+600005: frames=3184, seconds=53.07, death=true, censored=false
+600006: frames=5252, seconds=87.53, death=true, censored=false
+600007: frames=4253, seconds=70.88, death=true, censored=false
+600008: frames=3112, seconds=51.87, death=true, censored=false
+600009: frames=3629, seconds=60.48, death=true, censored=false
+600010: frames=5025, seconds=83.75, death=true, censored=false
+600011: frames=4302, seconds=71.70, death=true, censored=false
+600012: frames=4684, seconds=78.07, death=true, censored=false
+600013: frames=3820, seconds=63.67, death=true, censored=false
+600014: frames=4440, seconds=74.00, death=true, censored=false
+600015: frames=3483, seconds=58.05, death=true, censored=false
+整數總 frames=61783；平均=61783/(16*60)=64.3572916667秒。
+中位數=63.3083333333秒；最短=34.8833333333秒；最長=87.5333333333秒。
+death=16；censor=0；hit120=0；已程式核對16筆、seed順序、frames與秒數。
+
+同窗口描述性參考
+舊 Pv37 best.json 選定 BEST u160；manifest 的評估 P 為 argmax、S 為 stochastic。
+其 evaluation-000160.json 總 frames=74581；平均=74581/960=77.6885416667秒（約77.69秒）。
+同一16個 validation seeds 上，NN 減純 teacher 的平均差=13.3312500000秒。
+Pv37 BEST 正是在這同一16回合窗口被選出，存在 selection bias。
+此差僅為描述性比較，不能視為獨立泛化、顯著性或新訓練複現證據。
+不能由此推論 teacher＋PPO 機制，亦不能推論 NN 普遍優於 teacher。
+不以不同窗口的 final64 分數比較；既有 NN 消融報告與歷史結論保持原樣。
+
+實體證據（以下均為既有產物）
+結果：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-065403-original-teacher-validation16/results.json
+協定：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-065403-original-teacher-validation16/contract.json
+協定實作：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-065403-original-teacher-validation16/probe.py
+父層核實：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-065403-original-teacher-validation16/parent-verified.json
+執行時間與狀態：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-065403-original-teacher-validation16/execution-invocation.json、execution-completion.json
+舊參考：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37/best.json、evaluation-000160.json、manifest.json
+本次僅新增此紀錄及追加兩份文件索引，不取代舊決策、不授權後續實驗。

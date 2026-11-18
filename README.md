@@ -322,3 +322,6 @@ Pv40／Pv41 PLANNED／FORMAL NOT STARTED（2026-11-19）：[正常難度 teacher
 
 
 Pv40／Pv41 正式完成（2026-11-19）：[teacher-free PPO 結案](docs/journal/2026-11-19-1795029991-pv40-pv41-teacher-free-ppo-results.txt)。各1000 updates／20000 episodes，03:20:38 HKT全序列exit0；PRIMARY對舊Pv37 BEST160（69.965625s），Pv40 BEST980＝26.0432291667s、差−43.9223958333s、95% CI [−47.6526888021, −40.1803776042]；Pv41 BEST590＝26.1018229167s、差−43.8638020833s、CI [−47.4823307292, −40.1506901042]，兩CI完全為負。terminal差分別−46.9861979167s／−48.5338541667s，CI亦完全負；跨臂BEST差+0.05859375s與terminal差−1.54765625s的CI皆跨0，未證實係數增益或等價。此窗口／預算下teacher提供 substantial benefit；Pv40為移除消融，Pv41另改PPO係數。單training seed17、已見64、frames／steps與算力未精確匹配；policy確有學習，不推論teacher普遍必要。僅取代PLANNED／FORMAL NOT STARTED現況，保留預註冊歷史；不晉升或自動開後續實驗。
+
+
+原始 teacher validation16 DIAGNOSTIC（2026-11-19）：[結果紀錄](docs/journal/2026-11-19-1795045804-original-teacher-validation16.txt)。無 Player NN 的原始硬目標控制器平均64.3572916667秒，death16／censor0；S仍為凍結 stochastic Sv24u980。同窗口舊Pv37 BEST u160為77.6885416667秒，但BEST在此窗口選出，僅作描述性參考；非新Pv版本、訓練或heldout64結果，既有NN消融紀錄保留。
