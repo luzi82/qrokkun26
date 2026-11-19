@@ -1,0 +1,27 @@
+{
+  "updates": 1000,
+  "cap": 7200,
+  "hidden": 472,
+  "workers": 10,
+  "seed": 17,
+  "initial_state_sha": "fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0",
+  "episodes": 20,
+  "teacher_enabled": true,
+  "entropy_coef": 0.005,
+  "ppo_weight_mode": "fixed",
+  "launch_ready": false,
+  "version": "Pv42",
+  "ppo_weight": 0.3,
+  "teacher": {
+    "control_dir": "/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37",
+    "update": 160,
+    "checkpoint": "checkpoint-000160.pt",
+    "file_sha": "7ecc14c2b23732826e0ce8bd8b108f35aef5558c7d6a4ed4f1f9f6db3b96a587",
+    "state_sha": "868dd720d3180b51303b7467947a90482f420a0d5bf17f75dd7c81e96ce2270a",
+    "frozen": true,
+    "use": "actor only, no teacher critic targets",
+    "temperature": 1,
+    "hard_weight": 0.65,
+    "soft_weight": 0.35
+  }
+}
