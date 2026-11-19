@@ -250,3 +250,6 @@ Pv42 正式完成（2026-11-19）：[Pv37 BEST NN teacher 替換結案](journal/
 
 
 Pv43 PLANNED／FORMAL NOT STARTED（2026-11-19）：[Pv40 BEST NN teacher 預註冊](journal/2026-11-19-1795069671-pv43-pv40best-nn-teacher-preregistration.txt)。凍結 Pv40 BEST980 actor，T1、0.65 hard＋0.35 soft CE；學生原未訓練u0、fresh雙Adam，固定1000 updates／20000 episodes／CPU10 workers。PRIMARY selected BEST vs保存Pv40 BEST980，SECONDARY terminal1000 vs保存Pv40 terminal1000；單seed17、已見64，非等生命週期算力比較。整體runtime gates REQUIRED／pending；全部gates與本地預註冊commit須在正式啟動前完成，16小時僅安全上限。無正式收益或晉升結論，歷史內容保留。
+
+
+Pv43 正式完成（2026-11-19）：[Pv40 BEST NN teacher 結案](journal/2026-11-19-1795074866-pv43-pv40best-nn-teacher-results.txt)。1000 updates／20000 episodes／26858131幀，15:49:20 HKT完成，train與final exit0。PRIMARY BEST770＝26.3265625s vs teacher／Pv40 BEST980＝26.0432291666667s，差+0.283333333333s、95% CI [−2.6222265625, 3.189427083333332]；SECONDARY terminal1000＝26.09375s vs舊23.7364583333333s，差+2.357291666666667s、CI [−0.2849348958333331, 4.9721419270833325]。兩CI跨0，未證實改善、惡化或等價，不晉升、不依final改選。原未訓練u0、fresh雙Adam、凍結Pv40 BEST980 actor labels；學生接近較弱教師不證明普遍教師上限或因果機制。單training seed17／已見64描述性CI；僅匹配學生episodes／updates，frames／steps／總算力及教師既往19600 episodes成本未匹配。工程完整完成非科學收益；僅取代PLANNED／FORMAL NOT STARTED現況，全部預註冊與歷史結論保留，無後續實驗或自動晉升。

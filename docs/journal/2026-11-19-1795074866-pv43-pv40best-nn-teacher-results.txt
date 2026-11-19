@@ -1,0 +1,81 @@
+Pv43：凍結 Pv40 BEST NN teacher 正式完成結案
+狀態：COMPLETED；工程完整完成，未證實科學收益，不晉升。
+紀錄時間：2026-11-19 15:54:26（HKT）；Unix：1795074866。
+本結案僅取代 Pv43 PLANNED／FORMAL NOT STARTED 的現況；預註冊與全部歷史結論保留。
+預註冊：docs/journal/2026-11-19-1795069671-pv43-pv40best-nn-teacher-preregistration.txt。
+問題：原未訓練學生接受較弱的已學習 Pv40 BEST 教師，是否能超越該教師？
+實際為單一 Pv43 學生臂；無額外實驗臂、補跑、重評估或自動晉升。
+證據 A＝/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-141136-pv43-pv40best-nn-teacher。
+正式 R＝/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-1429-pv43-pv40best-nn-teacher-u1000。
+舊對照 C＝/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-012957-pv40。
+完成摘要：A/formal-results-verified.json；退出與起訖：formal-supervisor-exit.json、formal-launch.json。
+原始數據：R/updates.jsonl、evaluation-*.json、final-best.json、final-terminal.json、final.json。
+工程閉合：R/manifest.json、closed.json、status.json、final-status.json、timing.json 與兩組 worker stats。
+控制程序證據：R.launcher/controller.json、status.json；本文依保存紀錄，不作即時機器探測。
+程式 commit＝9912558c15768616ba74816f9159302484fc8ba5。
+source_tree_sha＝604cccc7dbd81d4957c59745ba12d60d83744c0fb97e2104cb76ea16b7df3c8f。
+預註冊 commit＝a0b40a985cf80044b68b1313102012b12d44b637；來源與預註冊均在正式啟動前固定。
+98 個生產檔全部保持來源封條；以不可變、無 git 的冷封存部署，並非新模型架構。
+舊 Pv40 自有 commit＝e5684147ab8821f835579885658353fd5db26894。
+舊 source_tree_sha＝e4ae2dd368241a100a2fc5a9c29184413ad873fc9da93d0eb4b9acb733320d7f。
+重用舊 Pv40 完整1000閉合與 BEST980／terminal1000 結果；215 pins 依舊來源核對，沒有重跑。
+教師為 Pv40 checkpoint-000980.pt，PPO-only actor；母 run 完成1000，所選權重繼承980×20＝19600訓練 episodes。
+教師 file SHA256＝4c8b962ba1bf84c31e7bd375dfe70c9637bcd8f91366a18f63586d3cfbb2edac。
+教師 full state SHA256＝cfdd3f4280c9ff655926ed7362ccb7e3c4c4b50f3bc04664357550a9c665f314。
+教師仍含 H12 工程特徵；PPO-only 不等於空白知識，教師預訓練是額外生命週期成本。
+學生沿原 P35／Gv36／S24、seed17 的未訓練 u0，actor／critic 均無 teacher 權重暖啟動。
+u0 輸入 file SHA256＝fec64cd4f558ef1131a1ecbc9b52cae6175200262f59e3570913c42a49653ecb。
+u0 full state SHA256＝fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+S file SHA256＝554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0。
+S full state SHA256＝3db671ed476886b8e9640beff0e0724a66b1a72263b55be2e988078061e69b63。
+正式輸入為已封條的本機複本，身分依實際 manifest／owner contract，不由檔名猜測。
+雙 Adam 全新建立；載入 RNG 隔離並重設，不繼承教師 optimizer 或 critic targets。
+教師僅在學生採集 states 產生九動作 labels，T=1；CE＝0.65 hard argmax＋0.35 soft distribution。
+actor loss＝0.3 PPO＋1 CE−0.005 entropy；critic 依學生自身 returns 作 MSE。
+學生訓練動作為 stochastic；教師 eval／frozen／no_grad，訓練結束權重不變且無梯度。
+評估僅學生 NN argmax；無 teacher forward／控制、search、shield 或 aux。
+保留 H12、raw64／filtered344／hidden472，Gv36 normal difficulty0、cap7200 frames＝120秒。
+CPU10 大 rollout 負責學生與凍結 stochastic S；GPU 僅供 learner 與訓練時 teacher targets。
+固定1000 updates×20＝20000訓練 episodes，實際26858131 frames；不依分數 early stop。
+actor 與 critic ordinary optimizer 各211868 steps，無 aux steps；terminal 為完整 u1000。
+訓練 seeds=100000..119999；逐筆保存共20000 death、0 censor。
+update0 與每10直到1000，共101 checkpoint／101 validation，無缺邊界。
+101 checkpoint 的檔案 hash 已核對，101 validation 的數值與選模已核對；不宣稱有 evaluation hash 綁定。
+既有獨立驗證只 strict 載入 u0／BEST770／terminal1000，核對完整有限 tensor、當前 state 與 terminal steps。
+此為既有驗證證據，並非本文重新載入，亦不宣稱101模型均做 tensor 載入檢查。
+validation16 seeds=600000..600015；依總存活 frames 嚴格增加選 BEST，同分保留最早者。
+選出 BEST u770，validation 平均28.846875秒；terminal1000 validation 平均26.1958333333秒。
+舊 teacher BEST980 validation 27.5614583333秒；此選模窗口的較高分不是 final 收益證明。
+final64 seeds=800000..800063，S offset=24000000；P argmax、S stochastic、同 normal／cap。
+BEST770 與 terminal1000 不同，實際各64局、共128局；無追加64局或 final 後改選。
+PRIMARY：Pv43 BEST770 final 平均26.3265625秒 vs teacher／Pv40 BEST980 26.0432291666667秒。
+PRIMARY candidate−control＝+0.283333333333秒；95% CI [−2.6222265625, 3.189427083333332]秒。
+SECONDARY：Pv43 terminal1000 26.09375秒 vs Pv40 terminal1000 23.7364583333333秒。
+SECONDARY candidate−control＝+2.357291666666667秒；95% CI [−0.2849348958333331, 4.9721419270833325]秒。
+兩項依相同 seed 配對 bootstrap，seed17／10000次；既有獨立驗證已由原始資料重算吻合。
+本文引用固定結果，不重新抽樣、不放寬門檻、不交換 BEST／terminal 或按 final 分數改選。
+兩 CI 均跨0：未證實改善，也未證實惡化或等價；正點估計本身不足以支持收益。
+BEST770 final 共101094 frames，death64／censor0；terminal1000 共100200 frames，death64／censor0。
+單一 training seed17，已見64窗口的描述性評估 CI；不代表 training-seed 重複實驗。
+學生接近較弱教師，與觀察模式一致；不能證明普遍教師上限、PPO不能改善或任何因果機制。
+匹配的是學生固定 episodes／updates 配方，實際 frames／optimizer steps／總算力未匹配。
+教師19600 episodes 的既往預訓練另計，因此不宣稱等生命週期計算預算。
+本文無 Pv37／Pv42 額外 CI 或事後跨版本比較，不延伸成未授權的新研究要求。
+正式啟動：2026-11-19T14:29:49.189794+08:00；完成：2026-11-19T15:49:20.018179+08:00。
+絕對安全 deadline：2026-11-20T06:29:49.189777+08:00；train cutoff：05:29:49.189777+08:00。
+16小時上限分為最多15小時訓練、末1小時 final、最後120秒清理；是安全界限，非 ETA 或要求跑滿。
+實際早於所有 cutoff 完成；依要求跑滿1000 updates，沒有觸發停止後截取較佳中途結果。
+控制程序整組 elapsed＝4741.056685816031秒；此為保存 supervisor 實值，不相加重疊時段。
+R/timing.json 訓練 total_s＝4586.868235563976，parent_cpu_s＝548.75119408。
+rollout_s＝3741.032779576315；validation_s＝263.34236069209874；checkpoint_s＝10.200476828147657。
+host batch_s＝27.001195996941533、ppo_s＝495.0943856413942；非獨占 GPU 計時，不能作精確 GPU 成本歸因。
+workers.json 與 final-workers.json 各有10唯一 PID；每個均核對新 source digest、S凍結、CPU無CUDA。
+closed.json 綁定訓練 workers.json SHA；final stats 另存，不聲稱其另有 schema 未提供的 hash 綁定。
+train 與 final returncode 均0，supervisor returncode0；status／final-status complete，errors／owner_stop 空。
+保存 supervisor 記錄 group_members／zombies 均空，verified 摘要記錄 GPU idle 與 owned groups absent。
+本次只讀上述保存證據，沒有即時 GPU／process probe，也沒有新增 episodes 或 checkpoint loads。
+完整預算、來源身分、凍結與清理的工程閉合成功，不等於已證明學生超越教師。
+本結案保留 Pv43 名稱、既有陰性結果與全部舊日誌，不回退、改名或覆寫既有正式產物。
+不晉升、不調係數、不掃 seed、不重試或新增臂；本文不提出後續機制研究或自動啟動要求。
+文件範圍僅此新報告及 README／AGENT_VERSIONS 末尾追加，closure/journal-path.txt 保存報告路徑。
+本文未執行測試、Torch、模型載入、訓練、重評估、GPU、SSH 或網路操作；未 stage／commit／push。
