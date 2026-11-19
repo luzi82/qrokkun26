@@ -325,3 +325,6 @@ Pv40／Pv41 正式完成（2026-11-19）：[teacher-free PPO 結案](docs/journa
 
 
 原始 teacher validation16 DIAGNOSTIC（2026-11-19）：[結果紀錄](docs/journal/2026-11-19-1795045804-original-teacher-validation16.txt)。無 Player NN 的原始硬目標控制器平均64.3572916667秒，death16／censor0；S仍為凍結 stochastic Sv24u980。同窗口舊Pv37 BEST u160為77.6885416667秒，但BEST在此窗口選出，僅作描述性參考；非新Pv版本、訓練或heldout64結果，既有NN消融紀錄保留。
+
+
+Pv42 PLANNED／FORMAL NOT STARTED（2026-11-19）：[Pv37 BEST NN teacher 預註冊](docs/journal/2026-11-19-1795048317-pv42-pv37best-nn-teacher-preregistration.txt)。以凍結 Pv37 BEST160 actor T1 取代原運動學 teacher，0.65 hard＋0.35 soft CE；沿原未訓練u0、fresh雙Adam、固定1000/E20。PRIMARY selected BEST vs舊Pv37 BEST160，SECONDARY terminal1000；Pv40僅保存結果的描述性參照。既有runtime gates verified=true，非正式完成；單seed17、已見64與算力未匹配限制保留。正式啟動前須提交預註冊並滿足全部gates；16小時為安全上限，無收益或晉升結論，歷史條目保留。

@@ -1,0 +1,99 @@
+Pv42：凍結 Pv37 BEST NN teacher 替換研究預註冊
+登錄時間：2026-11-19 08:31:57 HKT；Unix 1795048317。
+狀態：PLANNED／FORMAL NOT STARTED；owner 已同意 NN teacher、A hard/soft T1。
+本文件固定科學問題、比較規則與有界預算；尚無 Pv42 正式結果或強度結論。
+科學問題：以凍結 Pv37 BEST u160 NN actor 取代原 Pv37 運動學 teacher 的整套效果。
+教師亦為 PRIMARY 的舊 Pv37 BEST 比較對象，此重合是刻意的教師替換問題。
+不預測學生必須勝過教師；也不是教師權重 warmstart 研究。
+本決策只取代本次新研究的 teacher 定義，不取代歷史實驗或陰性結論。
+中立授權與證據根目錄：
+/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-080627-pv42-pv37best-nn-teacher
+身分依 owner-contract.json、code-commit.json、deployment.json、input-copied.json。
+對照依 control-pins.json；描述性參照依 Pv40-reference-pins.json。
+正式執行 source commit：a73f2a39c6aadef032bf53c8c72c8c9b8412f0b3。
+新 source_tree_sha：54075beb8b97005fc90d62e9c9864329523053e8d7102a6429833d261d5350ea。
+新 production closure 共87檔，包含動態舊依賴與 v42 contract JSON，排除文件與 tests。
+deployment.json 記錄87檔 git-free snapshot；實際執行明確用上述 source commit，非預註冊提交。
+舊 Pv37 control 路徑：
+/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37
+舊 source commit：e032de5ec7091937db7007f4b881705b0ce17350。
+舊 source_tree_sha：0978f56b8902fb93a665cd5be5164c7bb3ed19d178efbc16613eb12a151c8fb3。
+舊 source.tar 依自身舊 closure 驗證，不以新87檔 digest 判定；禁止採替代 control。
+完整215 pins 涵蓋0、10..1000全排程及原始結案；保留全部舊正式產物。
+教師檔：上述舊 control 的 checkpoint-000160.pt，與學生 u0 分別鎖定。
+教師 file_sha：7ecc14c2b23732826e0ce8bd8b108f35aef5558c7d6a4ed4f1f9f6db3b96a587。
+教師 state_sha：868dd720d3180b51303b7467947a90482f420a0d5bf17f75dd7c81e96ce2270a。
+教師 T=1；hard argmax CE 權重0.65，完整九動作 soft distribution CE 權重0.35。
+actor loss = 0.3 PPO + 1.0 teacher CE − 0.005 entropy。
+critic 沿用學生自身 returns 的舊 MSE；不採 teacher value 或 teacher critic targets。
+教師 checkpoint 雖含 critic，實際只 forward_policy；不執行教師 critic forward。
+教師 frozen、eval、no_grad、無 optimizer；訓練後須驗證 state 未變且無梯度。
+標籤取自學生實際造訪狀態，非教師路線；訓練執行學生 stochastic policy。
+禁止 search、auxiliary、運動學標籤、action override 或 shield。
+學生初始化沿原 Pv37 未訓練 u0：84→344 零嵌入，actor／critic 均與原 Pv37 u0 的對應權重相同。
+學生 initial_state_sha：fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+學生原 checkpoint-000000.pt file_sha：29ea7b509f17462c0d58a02031398fc9037294dcef6d159e652185a2c49a2135。
+雙 Adam 皆 fresh；seed17 constructors 須隔離 RNG，所有載入完成後重設 training seed。
+raw64、filtered344、hidden472、H12 features 保留；正常 Gv36 clock0。
+cap7200 frames／實際120秒；無 hard-start40。
+S 為凍結 stochastic Sv24u980；S file_sha：554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0。
+S state_sha：3db671ed476886b8e9640beff0e0724a66b1a72263b55be2e988078061e69b63。
+P／S rollout 均 CPU；正式10 workers、big-core pin；CUDA teacher 與 learner 僅限訓練 parent。
+gamma0.9995、lambda0.999、reward_scale0.05，沿舊 reward。
+actor_lr0.0003、critic_lr0.001、Adam eps1e-8、epochs4、minibatch512、clip0.2、max_grad1。
+固定1000 updates、每update E20、W10 workers，共20000 training episodes；唯一 training seed17。
+train seeds100000..119999，P offset26000000、S offset25000000。
+匹配 updates／episodes，不宣稱匹配 frames、optimizer steps 或 compute。
+正常 validation16 seeds600000..600015，S offset24000000、P argmax。
+u0及10..1000共101個 checkpoint／evaluation；以 validation 總frames最早嚴格 > 選 BEST。
+PRIMARY：Pv42 selected BEST 對舊 Pv37 BEST160；SECONDARY：terminal1000 對舊 terminal1000。
+每個角色用相同已見64 seeds800000..800063、正常S24M stochastic／P argmax、cap7200。
+評估只由學生執行；teacher 絕不執行 evaluation 動作。
+若 Pv42 BEST 就是 terminal1000，重用同一次 physical evaluation，避免重算。
+舊 controls 僅重用已保存 final episodes；不重跑、不訓練 control。
+舊 manifest／closed／best／terminal／final JSON 已讀取：BEST160，terminal1000，formal完成。
+舊 BEST160 mean69.965625秒，terminal1000 mean70.72265625秒，僅作既定對照基準。
+配對差方向 candidate−control；按相同seed bootstrap，seed17／10000次／95% CI。
+此 CI 為已見窗口描述性估計；不聲稱 fresh generalization，也不以跨零證明等價。
+單一 training seed17 的 evaluation CI 不代表 training-seed 母體因果效果。
+Pv40 描述性參照路徑：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-012957-pv40。
+其實際 metadata 為 selected BEST980／terminal1000，均已正式完成並保存 final。
+Pv40 source commit：e5684147ab8821f835579885658353fd5db26894。
+Pv40 source_tree_sha：e4ae2dd368241a100a2fc5a9c29184413ad873fc9da93d0eb4b9acb733320d7f。
+對應 BEST／terminal 僅作 paired descriptive reference，可於 final 後由 parent 後處理追加。
+不重跑 Pv40、不將其升為新 control criterion；PRIMARY／SECONDARY 定義不變。
+禁止 final 後換 BEST、seed scan、係數調參、按分數提早停、自動晉升或追加預算。
+必要工程 gates 與正式完成分開：測試通過不證明 learning gain，runtime gates 不等於 u1000。
+既有 CPU parent 結果依提供紀錄為25 passed／8.15秒；本次不重跑測試。
+實際 implementation-retry1/full-parent.stdout 尾行為627 passed、30 skipped／225.40秒。
+已讀 gates-verified.json：verified=true，source commit 與上述新版本一致、source_files=87。
+該證據記錄 real spawn coverage、normal u0 16 exact、teacher strict actor-only T1 frozen。
+亦記錄 teacher constructor RNG isolation、CUDA smoke2 updates、actor／critic changed、無 final seed access。
+normal-u0-verified.json 顯示10 workers ready／stats source identity；fresh Adam、teacher frozen。
+其16 seeds 的 frames／death／censor 已與原 u0 完全相符；正式訓練仍須在 optimizer 前重驗。
+cuda-smoke/closed.json 為 formal=false、completed_updates=2、teacher_frozen_verified=true。
+smoke 僅驗證實際 CUDA 更新、actor／critic delta 與 teacher frozen／no-grad，不作正式效果證據。
+必要實際 spawn ready／stats 新 source identity、weight-sync 與 shutdown cleanup 均屬啟動門檻。
+runtime-gates-result.json 為success=true，errors／stop／group_members／zombies皆空；非正式完成。
+所有輸入須先在本機副本驗證 bytes，再 torch load，避免 NAS 載入不一致。
+teacher 必須 strict schema／Gv36／update160／architecture／full state／finite 驗證。
+101 checkpoint 的 file-hash coverage 與 selected checkpoint strict tensor-load 驗證是不同層級。
+正式 final 必須 strict selected schema、architecture、state hash、finite 與角色對應，不能以101檔hash替代。
+training stats 綁定 closed：恰10個唯一CPU worker、frozen S、未初始化CUDA、source identity一致。
+final-worker stats 獨立保存；不可覆寫 training workers.json 或混用其 coverage。
+新 closure 必須與 teacher lineage 一致；結束時重查 original control／Pv40 reference pins。
+舊結果必須解析已驗證且持有的同一份 bytes；不得檢查後另讀未鎖定結果。
+保留 frames／episodes／optimizer steps／timing／worker CPU 等實際帳目。
+host batch_s／ppo_s 非排他 GPU cost，不延伸新增 profiling 計畫。
+安全邊界：僅一次 Pv42 train，乾淨完成後才一次 final；獨立 process-group guard。
+絕對上限16小時＝最多15小時train＋1小時final，內含120秒cleanup reserve。
+此為 assistant MAX 安全上限，非 owner 要求跑滿、完成保證或 ETA。
+正式 start／deadline 目前未知；實際啟動時另記 HKT 與 epoch，不能借用 gate 時間。
+正式啟動當下須 GPU idle；不共享 GPU，也不無限等待。
+任何 failure／owner STOP／deadline／unclean group 均阻止 final，回收群組並記錄已觀察失敗。
+若未滿1000則保存 partial／中止狀態，不 retry、不 resume、不開新 arm。
+正式計算前必須先提交本預註冊，且全部 gates 已解決並重驗啟動身分與安全條件。
+本次只新增本文件及 append-only README／AGENT_VERSIONS 索引；未啟動正式訓練。
+不 stage／commit／push；正式提交條件仍待後續完成，不以本次文件寫入代替。
+歷史陰性報告、teacher diagnostic journals 與所有舊索引完整保留。
+目前無 Pv42 正式收益、泛化或晉升結論；後續結果須依此固定契約如實結案。
