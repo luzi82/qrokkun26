@@ -1,0 +1,92 @@
+Pv42 正式完成結案：Pv37 BEST NN teacher 替換
+登錄時間：2026-11-19 12:47:22 HKT；Unix 1795063642。
+狀態：FORMAL COMPLETED；工程完整執行成功，未證實相對舊教師對照的科學收益。
+本附錄只取代 Pv42 planned／formal NOT STARTED 的現況；預註冊與全部歷史條目保留。
+預註冊：docs/journal/2026-11-19-1795048317-pv42-pv37best-nn-teacher-preregistration.txt。
+預註冊提交：62785852ad86c8aed0d070974995ea5106f4ebea。
+實際執行 source commit：a73f2a39c6aadef032bf53c8c72c8c9b8412f0b3。
+source_tree_sha：54075beb8b97005fc90d62e9c9864329523053e8d7102a6429833d261d5350ea。
+production closure 87檔，排除文件與 tests；實際來源身分與預註冊相符。
+證據根目錄 A：/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-080627-pv42-pv37best-nn-teacher。
+正式 run R：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-0834-pv42-pv37best-nn-teacher-u1000。
+主要結案依 A/formal-results-verified.json、formal-launch.json、formal-supervisor-exit.json。
+執行帳目依 R/manifest.json、closed.json、status.json、updates.jsonl、timing.json。
+評估依 R/final.json、final-status.json、final-best.json、final-terminal.json。
+workers.json 與 final-workers.json 分別保存訓練及 final 的 worker 統計。
+本次只讀既存文字／JSON 作文件核對；未載入 checkpoint 或重跑驗證器。
+問題是以學得的 Pv37 BEST160 actor 替換原運動學 teacher 的整套效果。
+PRIMARY 對照就是舊 Pv37 BEST160 教師本身，這是刻意的預註冊設計。
+學生不是 teacher warmstart；不複製 teacher 權重或 optimizer。
+學生沿舊未訓練 u0，84→344 零嵌入，額外輸入權重初始為零。
+學生 initial_state_sha：fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+actor／critic 雙 Adam fresh；既有驗證確認兩者訓練後權重確實改變。
+教師 checkpoint：舊正式 Pv37/checkpoint-000160.pt。
+教師 file_sha：7ecc14c2b23732826e0ce8bd8b108f35aef5558c7d6a4ed4f1f9f6db3b96a587。
+教師 state_sha：868dd720d3180b51303b7467947a90482f420a0d5bf17f75dd7c81e96ce2270a。
+既有驗證確認教師 file／state 前後一致，frozen、eval、無梯度、無 optimizer。
+教師只 forward actor；不取 teacher critic value／targets，T=1。
+學生造訪狀態上的 hard argmax CE 0.65＋完整九動作 soft CE 0.35。
+actor loss＝0.3 PPO＋1.0 teacher CE−0.005 entropy；critic 用自身 returns MSE。
+無 auxiliary optimizer step、search、shield、action override 或額外運動學標籤。
+保留 P35 model344／hidden472、raw64、H12 inputs、Gv36 正常 clock0。
+S 為 frozen stochastic Sv24u980；CPU rollout，learner／teacher 訓練 parent 使用 CUDA。
+其餘舊超參數沿用：gamma0.9995、lambda0.999、reward_scale0.05。
+actor_lr0.0003／critic_lr0.001、Adam eps1e-8、epochs4、minibatch512。
+clip0.2、max_grad1；cap7200 frames＝實際120秒，不是7200秒。
+唯一 training seed17；train seeds100000..119999，P26M／S25M stochastic。
+固定1000 updates×20 episodes＝20000 episodes，實際80196731 training frames。
+ordinary actor／critic 各628580 optimizer steps，沒有額外 aux steps。
+不把所有 episode 都當死亡；cap／censor 以保存的逐集資料為準，本報告不另推算。
+匹配舊研究的 updates／episodes，並未匹配 frames、optimizer steps 或 compute。
+正常 validation16 seeds600000..600015，S24M stochastic、P argmax。
+u0 與10..1000共101 checkpoints、101 evaluations；依 validation 總frames最早嚴格改善選 BEST。
+selected BEST＝u530，validation mean79.15秒；terminal1000 validation70.3552083333秒。
+舊 Pv37 teacher BEST160 validation16 mean77.6885416667秒，僅描述參考。
+validation 選擇分數不能替代 PRIMARY final64 比較。
+BEST530 與 terminal1000 不同，因此 final 實際評估2×64集。
+final seeds800000..800063，S24M stochastic、P argmax、正常難度及相同cap。
+final 是純學生執行，沒有教師／搜尋／shield 代打。
+舊 Pv37 control 與 Pv40 reference 全部只讀已保存 raw episodes，不重評估。
+PRIMARY：Pv42 BEST530 mean71.2322916667秒 vs 舊 Pv37 BEST160 mean69.965625秒。
+候選減對照＝+1.2666666667秒，95% CI [−2.99895833333, 5.40703776042]。
+SECONDARY：Pv42 terminal1000 mean68.1197916667秒 vs 舊 terminal1000 mean70.72265625秒。
+候選減對照＝−2.60286458333秒，95% CI [−7.42483072917, 2.20083984375]。
+兩個 CI 都跨0；未證實改善，亦未證實惡化，不構成等價證明。
+不依 final 換 BEST、改選 terminal 或晉升 Pv42。
+預註冊 Pv40 描述性參照沿對應角色；不升格為 PRIMARY control。
+Pv40 BEST980 mean26.0432291667秒；Pv42 BEST減Pv40＝+45.1890625秒。
+其95% CI [40.8291471354, 49.6227083333]，完全為正。
+Pv40 terminal1000 mean23.7364583333秒；Pv42 terminal減Pv40＝+44.3833333333秒。
+其95% CI [39.95037109375, 48.9482291667]，完全為正。
+此窗口 NN teacher 相對無teacher 的描述性收益清楚，但主要舊teacher對照仍未證實收益。
+四項預註冊比較均以相同seed配對，bootstrap seed17／10000次／95% CI。
+既有 parent 從保存 raw 獨立重算四比較並可重現；沒有新增 episodes。
+本次文件工作只引用該既有結果，沒有另開 bootstrap 研究或新評估。
+不追加 post-hoc pure teacher64 比較或其 CI，不擴張預註冊窗口。
+單一 training seed17；evaluation CI 不代表跨 training seeds 的母體因果效果。
+common64 是先前已見 reference window，不能稱全新 heldout 或泛化證明。
+不證明教師上限，不推論所有 NN teacher 都失敗或所有 PPO 都無效。
+舊 Pv37 control：runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37。
+Pv40 reference：runs/20261119-012957-pv40；兩路徑均位於上述 NAS 專案根目錄。
+既有核對確認 control215 pins、Pv40 saved reference 未變，舊來源與報告完整保留。
+101 checkpoint file hashes 全部驗證，101 evaluations 已核對逐集資料與選模規則；不等於101份 tensor 都載入。
+既有 LOCAL strict schema／architecture／state／finite 實際 tensor checks 僅涵蓋0／530／1000。
+本次沒有重做任何 tensor checks，亦沒有引用先前 review verdict 作科學證據。
+訓練10個唯一PID CPU workers，final 另10個唯一PID CPU workers。
+兩組皆87檔 source identity 正確、frozen S、未初始化CUDA；統計分檔保存，訓練統計hash綁定closed。
+R/closed.json 明確 formal=true、completed_updates=1000、latest_validated_update=1000。
+R/status.json 與 final-status.json 均 complete，errors／owner_stop 皆空。
+既有 controller／supervisor 記錄 train及final exit0，formal-supervisor-exit.json returncode0。
+實際啟動2026-11-19T08:34:26.182623+08:00；完成2026-11-19T12:42:54.752758+08:00。
+controller process-group wall elapsed14888.656602753秒；非重疊階段計時之加總。
+R/timing.json training total_s14738.292112972秒，不含 final。
+rollout_s12282.082044574、validation_s868.430887636、ppo_s1454.353111126。
+batch_s84.348201187；host timers 非排他 GPU cost，不據此宣稱各階段CUDA耗時。
+parent既有記錄 GPU idle、owned process groups 空；成功清理，未觀察到errors／STOP。
+16小時MAX＝train15小時＋final1小時、內含120秒cleanup reserve；實際提前完成。
+此為安全上限而非 owner ETA、必須跑滿的預算或完成保證。
+結案代表完整工程執行與證據閉合成功，並不代表 NN teacher 替換得到科學增益。
+本次僅新增journal、append-only兩索引與closure路徑／交接文字，未改production/tests/reports。
+未執行tests、Torch、checkpoint loads、episodes、GPU、SSH、network或任何新研究。
+未啟動agents／review、retraining／reevaluation；不stage／commit／push、不啟動後繼模型。
+後續由parent人工核對數字與append差異，再另行處理本機提交；本次不代做。

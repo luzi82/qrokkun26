@@ -328,3 +328,6 @@ Pv40／Pv41 正式完成（2026-11-19）：[teacher-free PPO 結案](docs/journa
 
 
 Pv42 PLANNED／FORMAL NOT STARTED（2026-11-19）：[Pv37 BEST NN teacher 預註冊](docs/journal/2026-11-19-1795048317-pv42-pv37best-nn-teacher-preregistration.txt)。以凍結 Pv37 BEST160 actor T1 取代原運動學 teacher，0.65 hard＋0.35 soft CE；沿原未訓練u0、fresh雙Adam、固定1000/E20。PRIMARY selected BEST vs舊Pv37 BEST160，SECONDARY terminal1000；Pv40僅保存結果的描述性參照。既有runtime gates verified=true，非正式完成；單seed17、已見64與算力未匹配限制保留。正式啟動前須提交預註冊並滿足全部gates；16小時為安全上限，無收益或晉升結論，歷史條目保留。
+
+
+Pv42 正式完成（2026-11-19）：[Pv37 BEST NN teacher 替換結案](docs/journal/2026-11-19-1795063642-pv42-pv37best-nn-teacher-results.txt)。1000 updates／20000 episodes／80196731幀，12:42:54 HKT完成，train與final exit0；學生沿未訓練u0、fresh雙Adam，非teacher warmstart。PRIMARY BEST530＝71.2322916667s vs舊Pv37 BEST160＝69.965625s，差+1.2666666667s、95% CI [−2.99895833333, 5.40703776042]；SECONDARY terminal1000差−2.60286458333s、CI [−7.42483072917, 2.20083984375]。兩CI跨零，未證實改善或惡化，亦不證明等價或教師上限，不晉升、不依final改選terminal。預註冊Pv40對應角色描述性差BEST +45.1890625s、CI [40.8291471354, 49.6227083333]；terminal +44.3833333333s、CI [39.95037109375, 48.9482291667]，均明確為正，主要舊teacher對照仍未證實收益。單seed17、已見64、frames／steps／compute未匹配；工程完整成功非科學增益，不推論NN teacher普遍失敗。僅取代PLANNED／FORMAL NOT STARTED現況，全部預註冊與歷史保留；無新研究或後繼模型啟動。
