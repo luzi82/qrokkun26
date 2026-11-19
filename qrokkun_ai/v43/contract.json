@@ -1,0 +1,30 @@
+{
+  "updates": 1000,
+  "cap": 7200,
+  "hidden": 472,
+  "workers": 10,
+  "seed": 17,
+  "initial_state_sha": "fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0",
+  "episodes": 20,
+  "teacher_enabled": true,
+  "entropy_coef": 0.005,
+  "ppo_weight_mode": "fixed",
+  "launch_ready": false,
+  "version": "Pv43",
+  "ppo_weight": 0.3,
+  "teacher": {
+    "control_dir": "/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-012957-pv40",
+    "update": 980,
+    "checkpoint": "checkpoint-000980.pt",
+    "file_sha": "4c8b962ba1bf84c31e7bd375dfe70c9637bcd8f91366a18f63586d3cfbb2edac",
+    "state_sha": "cfdd3f4280c9ff655926ed7362ccb7e3c4c4b50f3bc04664357550a9c665f314",
+    "frozen": true,
+    "use": "actor only, no teacher critic targets",
+    "temperature": 1,
+    "hard_weight": 0.65,
+    "soft_weight": 0.35,
+    "source_tree_sha": "e4ae2dd368241a100a2fc5a9c29184413ad873fc9da93d0eb4b9acb733320d7f",
+    "source_commit": "e5684147ab8821f835579885658353fd5db26894",
+    "arm": "Pv40"
+  }
+}
