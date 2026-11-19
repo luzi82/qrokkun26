@@ -1,0 +1,92 @@
+Pv43：凍結 Pv40 BEST980 NN teacher 預註冊
+狀態：PLANNED／FORMAL NOT STARTED；無 Pv43 正式結果、BEST 預測或晉升結論。
+紀錄時間：2026-11-19 14:27:51（HKT）；Unix：1795069671。
+授權與問題：沿 Pv42 的 NN teacher 方法，改用 Pv40 BEST，觀察學生能否超越較弱的已學習教師。
+本案僅一個 Pv43 學生臂；teacher 是 Pv40 BEST980，不是 Pv37 或 Pv42 teacher。
+證據根目錄 A＝/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261119-141136-pv43-pv40best-nn-teacher。
+契約：A/owner-contract.json；來源、部署、輸入、對照封條分別見 A/code-commit.json、deployment.json、input-copied.json、control-pins.json。
+對照根目錄 C＝/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261119-012957-pv40。
+原始身分與完成依據：C/manifest.json、closed.json、best.json、final.json、final-best.json、final-terminal.json。
+新來源 commit＝9912558c15768616ba74816f9159302484fc8ba5。
+新 source_tree_sha＝604cccc7dbd81d4957c59745ba12d60d83744c0fb97e2104cb76ea16b7df3c8f。
+來源集合共 98 個生產檔：既有 87＋v43 新 11；排除 docs/tests，納入 runtime JSON 與動態相依。
+依 A/deployment.json，明確 code SHA 的不可變 git-free archive 已部署且核對 98 檔；非正式完成證據。
+部署位置：/home/ovm-hms-bot/projects/qrokkun26/execution_snapshots/20261119-141136-pv43-pv40best-nn-teacher。
+舊 Pv40 自有 commit＝e5684147ab8821f835579885658353fd5db26894。
+舊 Pv40 source_tree_sha＝e4ae2dd368241a100a2fc5a9c29184413ad873fc9da93d0eb4b9acb733320d7f。
+舊對照依自己的來源封條驗證，不要求等於新 98 檔 digest；完整檔案封條見 A/control-pins.json。
+教師檔：C/checkpoint-000980.pt；schema=pv40_checkpoint_v1、arm=Pv40、update=980。
+教師 file SHA256＝4c8b962ba1bf84c31e7bd375dfe70c9637bcd8f91366a18f63586d3cfbb2edac。
+教師 full state SHA256＝cfdd3f4280c9ff655926ed7362ccb7e3c4c4b50f3bc04664357550a9c665f314。
+教師 strict metadata 應核對 Pv40 舊來源、架構與完整有限 tensor；不杜撰 Pv37 environment 欄位。
+教師原為 PPO-only、沒有運動學 labels 的 Pv40，但仍保留 H12 工程特徵。
+教師母 run 跑完 1000 updates／20000 episodes，validation 選到 u980。
+BEST980 繼承的是 980×20＝19600 訓練 episodes，不能稱其本身完成全部 1000 updates。
+本題是學生能否超越此教師；不是包含教師既往訓練的等生命週期算力競賽。
+教師只在學生採集的 states 產生九動作 actor targets，T=1。
+CE＝0.65×hard argmax CE＋0.35×完整 soft distribution CE；學生 actor 接收梯度。
+教師 eval、frozen、no_grad、無 optimizer；不用教師 critic values 或 returns，不覆蓋學生動作。
+不繼承教師權重；不呼叫舊運動學 label，不加 search、aux、shield 或新 reward。
+學生 actor 與 critic 都從原 Pv37／Pv40 相同未訓練 u0 起跑；84→344 額外輸入權重零嵌入。
+學生 initial full state SHA256＝fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+u0 本次檔案 SHA256＝fec64cd4f558ef1131a1ecbc9b52cae6175200262f59e3570913c42a49653ecb。
+此 envelope 不同於 Pv37 舊檔 29ea7b509f17462c0d58a02031398fc9037294dcef6d159e652185a2c49a2135，但完整權重相同。
+S 為凍結 stochastic Sv24u980；file SHA256＝554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0。
+S full state SHA256＝3db671ed476886b8e9640beff0e0724a66b1a72263b55be2e988078061e69b63。
+以上 u0／S state 依 C/manifest.json semantic；教師 state 依 C/final.json 與 owner-contract。
+依 A/input-copied.json，三份檔已複製且 hash verified，該複製紀錄本身未載入 tensors。
+本機輸入目錄：/home/ovm-hms-bot/projects/qrokkun26/pv43_inputs/20261119-141136-pv43-pv40best-nn-teacher。
+檔名為 control-u0.pt、sv24-u980.pt、pv40-best980-teacher.pt；正式載入只用本機複本。
+雙 Adam 全新建立；seed17；constructor RNG 隔離，所有載入完成後重設 RNG，避免 teacher 污染。
+actor loss＝0.3 PPO＋1.0 CE−0.005 entropy；critic 維持舊 MSE，使用學生自身 rollout returns。
+γ=0.9995、λ=0.999、reward scale=0.05；actor LR=0.0003、critic LR=0.001、Adam eps=1e−8。
+epochs=4、minibatch=512、clip=0.2、max grad norm=1；不依觀察結果調係數。
+raw64、filtered344、hidden472、H12；Gv36 normal difficulty0，cap7200 frames＝實際120秒。
+固定1000 updates、每 update20 episodes，共20000；W10 是獨立 CPU worker 數，不乘 episode 總額。
+train seeds=100000..119999；P offset=26000000，S train offset=25000000。
+CPU10 大 rollout 負責 P／S；CUDA parent 僅訓練 learner 與 teacher actor targets。
+對齊的是舊 Pv40 學生 updates／episodes，非 frames、steps、總算力或生命週期算力。
+normal validation16 seeds=600000..600015，S offset=24000000，P argmax、S stochastic。
+update0 與每10直到1000，各存 checkpoint 並 validation，共101個邊界。
+只以 validation 總存活frames 嚴格 > 更新 BEST；同分保留最早者；不得用 final 改選。
+PRIMARY：Pv43 selected BEST vs 保存 Pv40 BEST980 final64，舊平均26.0432291667秒。
+SECONDARY：Pv43 terminal1000 vs 保存 Pv40 terminal1000 final64，舊平均23.7364583333秒。
+final64 seeds=800000..800063；normal、cap7200、S24M、P argmax、S stochastic。
+final 僅學生控制與 forward；teacher 不控制、不 forward；每個不同 BEST／terminal 只評一次，相同則重用。
+重用既存 Pv40 結果與完整215 pins，不重新評估、訓練或交換對照；不使用 Pv37／Pv38 控制組。
+比較方向固定 candidate−Pv40，依同 seed 配對 bootstrap，seed17、10000次、95% CI。
+已見64窗口、單一 training seed 的描述性比較；不宣稱新泛化或 training-seed 母群因果。
+CI 跨0＝未證實收益，亦不證明等價；正 CI 也僅支持此匹配配方下的條件性收益。
+結果不能建立教師普遍上限；不另要求 Pv37／Pv42 額外 CI 或新增實驗臂。
+禁止 final 後換 checkpoint、調係數、seed scan、依分數 early stop 或自動晉升。
+禁止自動 resume／retry；正式部分執行不能偽稱已完成1000或以較佳中途結果替代。
+工程驗證與正式科學結果分開：任何 gates 通過都不代表收益或完整預算完成。
+既有 CPU parent 回報25 passed／6.55秒；A/implementation2/cpu-tests.txt 另存25 passed／6.90秒。
+全套既有證據 A/implementation2/full-parent.stdout：652 passed、30 skipped、237.31秒；本文未重跑。
+本文初次資料擷取時整體 runtime gates 尚在執行；正式啟動前已再讀 A/gates-verified.json，verified=true。
+A/normal-u0-verified.json verified=true：已記錄16逐 seed frames／death／censor 與原 Pv40 u0 對照。
+該局部紀錄另列真實 spawn ready/stats 身分、10 workers、actor-only targets、RNG隔離、teacher凍結、fresh Adam。
+此局部證據不代替完整真實 source／同步／shutdown C0 gate；unit mock 不構成 runtime 證明。
+正式前 REQUIRED：本機 teacher strict metadata、完整 finite state、T1 targets、actor-only gradient 與無權重 alias。
+正式前 REQUIRED：所有載入 RNG 隔離／重設、fresh雙Adam，以及 optimize 前 u0 normal16逐 seed完全對照。
+正式前 REQUIRED：真實10-worker spawn 的98檔 source ready/stats、P同步、S凍結、CPU無CUDA與乾淨 shutdown。
+正式前 REQUIRED：兩 update CUDA smoke 證明學生 actor／critic 改變，teacher 無梯度且完整 state 不變。
+A/cuda-smoke 為既有中繼產物位置；未有整體驗證封條時不憑檔案存在宣稱 gate 通過。
+正式前 REQUIRED：來源／輸入／CUDA／無64 final gate 的完整證據與本地預註冊 commit；不得 push。
+selected checkpoint 必須 strict 載入與 finite tensor 檢查；不宣稱101個 checkpoint 全做 tensor檢查。
+完整訓練 worker stats 存 workers.json，closed.json 綁其 SHA；final-workers.json 分開保留。
+兩階段各核對10個唯一 CPU worker、凍結 S、無 CUDA 與清理；訓練組不乾淨不得進 final。
+final 結束重查 control pins；CI 解析持有已驗證的 final JSON 原始 bytes，來源與 teacher 亦驗證至結束。
+舊控制組 source.tar／舊 digest 自身閉合；新來源 archive、教師、本地輸入身分不得混用。
+記錄全部已觀察到的主行程／worker／清理失敗與 owner stop；任一中止事件阻止後續階段。
+獨立絕對16小時 guard 只覆蓋單一 Pv43 train→final；每次啟動前確認 GPU idle，不共享、不無限等待。
+此16小時是助理安全上限，不是擁有者 ETA 或要求跑滿；正式開始 HKT 與 deadline 尚 UNKNOWN。
+正式啟動才記錄 HKT start 與絕對 end；train cutoff=end−3600，final cutoff=end−120。
+最多15小時訓練、末1小時供 final，最後120秒保留清理；獨立 guard 不依訓練進度延長。
+失敗、owner stop、deadline 或不乾淨 process group 均阻止 final／成功封口，必要時終止並回收子行程。
+未完預算必須如實標 partial／interrupted，不自動重試、不新增臂，不覆寫任何既有正式產物。
+host batch_s／ppo_s 可作時間觀察，但不是獨占 GPU cost；非阻塞 profiling 的歸因能力有限。
+後續報告須列實際 updates／episodes／frames／steps、選模身分、CI、資源與清理狀態及未匹配算力限制。
+本預註冊不取代舊 Pv40／Pv42 結論；只新增 Pv43 計畫，舊日誌與目錄條目全部保留。
+本文僅依現有 JSON／文字／來源記錄；未載入 checkpoint、未跑 episodes、未操作 GPU 或啟動正式工作。
+文件完成不等於正式啟動；全部 gates 與本地預註冊 commit 完成前維持 PLANNED／FORMAL NOT STARTED。
