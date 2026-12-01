@@ -343,3 +343,6 @@ Pv44 PLANNED／FORMAL NOT STARTED（2026-12-01）：[暖啟動 Pv37 BEST Actor�
 
 
 Pv44 正式完成（2026-12-01）：[暖啟動＋Critic Warmup＋短視窗 KL-PPO 結案](docs/journal/2026-12-01-1796135926-pv44-warmstart-short-horizon-kl-ppo-results.txt)。完成 `W=20`（1,625,757 frames, `actor_steps=0`, `EV` 升至 `+0.661`）＋ `U=1000 / E20`（68,242,234 frames），`train`/`final`/`supervise` 均 `exit 0`（3h29m）。`PRIMARY BEST u950 = 66.2872s` vs 舊 `Pv37 BEST u160 = 69.9656s`（差 **`−3.6784s`**，95% CI **`[−7.6419, +0.3296]`**，未證實改善）；`SECONDARY terminal u1000 = 64.6047s` vs 舊 `70.7227s`（差 **`−6.1180s`**，95% CI **`[−11.1203, −1.1286]`**）。策略確已脫離老師探索（`ref_agreement` 降至 `73.9%`、`EV +0.56..+0.71`）且未崩盤至 26s，但仍未能超越 `Pv37 BEST`；不晉升，歷史條目保留。
+
+
+Pv45 PLANNED／FORMAL NOT STARTED（2026-12-02）：[純存活 Hazard 獎勵＋零 Entropy 逆向 KL-PPO（分支 A）預註冊](docs/journal/2026-12-02-1796143546-pv45-pure-hazard-zero-entropy-kl-ppo-preregistration.txt)與[設計規格書](docs/designs/pv45_pure_hazard_zero_entropy_kl_ppo.md)。承續 `Pv44` 暖啟動與 `W=20` Critic Warmup＋`U=1000/E20` 短視窗逆向 KL-PPO，僅變更兩項分支 A 因子：`entropy_coef = 0.0` 與 `distance_shaping_coef = 0.0`（純存活 `DT` 減真死亡 `-5.0`）。PRIMARY 嚴格於 RL 更新後 `u ∈ {10..1000}` 選 BEST 對照保存 `Pv37 BEST u160`，SECONDARY 為 `terminal u1000`；待 GB10 CUDA smoke 與正式啟動，歷史條目保留。

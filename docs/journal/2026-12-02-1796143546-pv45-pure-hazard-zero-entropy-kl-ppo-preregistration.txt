@@ -1,0 +1,49 @@
+Pv45 PLANNED／FORMAL NOT STARTED：純存活 Hazard 獎勵＋零 Entropy 逆向 KL-PPO（分支 A）預註冊
+建立時間：2026-12-02 Asia/Hong_Kong；Unix：1796143546。
+狀態：PLANNED／FORMAL NOT STARTED（撰寫與提交當下尚未於 GB10 啟動任何 Pv45 CUDA smoke 或正式訓練）。
+設計規格書：docs/designs/pv45_pure_hazard_zero_entropy_kl_ppo.md（已通過 2 路 gpt-6.1-sol Goldfish 審查 deleg_0d2b835c 及獨立 Codex gpt-6.1-sol 唯讀程式碼審查 PASS）。
+
+1. 科學假說與歸因邊界（Falsifiable Hypothesis & Attribution）
+- 核心問題：在與 Pv44 完全相同的暖啟動起點（Pv37 BEST u160 actor＋seed17 fresh critic）、W＝20 迭代同步 Critic Warmup 與 U＝1000／E＝20 短視窗逆向 KL-PPO（gamma＝0.993, lam＝0.97, death＝−5.0, reward_scale＝0.2, kl_coef＝0.02, actor_lr＝1e-4）架構下，僅移除 Pv44 暴露的兩項干擾因子——（1）將 entropy_coef 由 0.005 歸零為 0.0（消除 kl_coef*KL − entropy_coef*H 將靜止點扭曲至 pi_ref^{0.8} / T=1.25 的模糊化效應）與（2）將瞬時最近子彈距離 shaping 由 0.003 歸零為 0.0（純存活 DT 減真死亡 −5.0）——能否消除 Pv44 u=1..10 初期跳水並於配對 final64 視窗（800000..800063）超越 Pv37 BEST u160（69.965625s）？
+- 歸因聲明：本實驗為兩項變更之分支 A 組合（entropy_coef: 0.005→0.0 與 distance_shaping_coef: 0.003→0.0），不單獨拆分兩者因果；單一 training seed＝17、已見 common64 視窗，無自動晉升或 fresh heldout 推論。生命週期總算力包含 Pv37 u160 先前 3200 局＋400 局 warmup＋20000 局 RL，全部分開記帳。
+
+2. 凍結程式碼與輸入身分（Frozen Code & Input Provenance）
+- 凍結實作程式碼 Commit（CODE_COMMIT）：021dc1191ce9b50b78c19e8ebab71d879e41171f
+- v45 生產程式碼指紋（source_tree_sha，87 個生產檔，獨立於 v44，排除 tests 與 docs）：
+  d1fe419b1415bfa0a1d4e6650ba1f1970476b28e0f98864c26a11103d601f3f6
+- 暖啟動與凍結參考策略（Pv37 BEST u160，checkpoint-000160.pt）：
+  - 來源控制目錄：/mnt/minion/88_minion_ro/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37
+  - whole-file SHA-256：7ecc14c2b23732826e0ce8bd8b108f35aef5558c7d6a4ed4f1f9f6db3b96a587
+  - full state_dict SHA-256：868dd720d3180b51303b7467947a90482f420a0d5bf17f75dd7c81e96ce2270a
+  - actor-only state SHA-256（initial_actor_state_sha）：eaa74ef552b8d29f2d566d7fa544635be4c12ddd619c4c6f5a3e1637a8b834c8
+- 學生混合初始狀態（Pv37 BEST u160 actor ＋ random_player() seed17 fresh critic）：
+  - initial_critic_state_sha：3dc08bca870223c20e8413c141ce0cb79e0b9e33c923c2c744bf38c787f98ddd
+  - initial_player_state_sha：4e8371333e9d51cafe3872799702e0466a76ac2e33dfebd35f83c898fab99dc4
+- 凍結對手 Spawner（Sv24 best u980，stochastic CPU）：
+  - whole-file SHA-256：554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0
+  - spawner_state_sha：3db671ed476886b8e9640beff0e0724a66b1a72263b55be2e988078061e69b63
+
+3. 固定超參數、種子視窗與選模契約（Fixed Knobs & Selection）
+- 架構與環境：PlayerV35（344 維 raw64＋H12 top-12 clearance，hidden＝472，Actor／Critic 完全解耦），正常難度 Gv36（clock 0），cap＝7200 frames（120 秒），10 顆 X925 CPU rollout workers（--pin-cores on），Learner 綁定單顆 X925 大核。
+- 獎勵與 GAE：alive＝DT（distance_shaping_coef＝0.0），真死亡 death_penalty＝−5.0，截斷無死亡懲罰並 bootstrap；gamma＝0.993，lam＝0.97，reward_scale＝0.2。
+- 階段 0（CPU u0 門檻）：在啟動 CUDA 與 warmup 前，驗證 u0 於 validation16（600000..600015）逐局吻合已鎖定之 Pv37/evaluation-000160.json（total_frames＝74581）。
+- 階段 1（Critic Warmup）：W＝20 updates × 20 episodes（獨立種子 80000..80399），僅更新 opt_critic（lr＝1e-3, epochs＝4, minibatch＝512），每輪結束立即同步 critic 回 CPU pool；驗證 actor_state_sha 0-ULP 不變且 actor_steps＝0，保存 checkpoint-warmup.pt 與 warmup.jsonl，並重設 RL 隨機流（seed 17, perm 27000017）。
+- 階段 2（零 Entropy 逆向 KL-PPO）：U＝1000 updates × 20 episodes（標準種子 100000..119999），actor_loss＝1.0*PPO ＋ 0.02*KL(pi || pi_ref)（entropy_coef＝0.0，仍逐輪記錄 entropy 供對照），actor_lr＝1e-4，critic_lr＝1e-3（延續 warmup Adam moments，步數分開記帳），clip＝0.2，epochs＝4，minibatch＝512，max_grad_norm＝1.0。
+- 驗證與選模：validation16（600000..600015，P argmax，S offset 24000000）於 u ∈ {0, 10, 20, ..., 1000} 共 101 個邊界；PRIMARY BEST 嚴格從 RL 更新後邊界 u ∈ {10, 20, ..., 1000} 依總存活 frames 嚴格最大（同分取最早）選出（明確排除 u＝0）；SECONDARY 為 terminal u1000。
+- 最終配對評估（final64）：seeds 800000..800063，純學生 NN argmax，對照已鎖定 Pv37 BEST u160（69.965625s）與 terminal u1000（70.72265625s）做 10000 次配對 bootstrap 95% CI（seed 17）；不重跑 Pv37。
+
+4. 啟動前門檻與執行命令模板（Gates & Launch Template）
+- 門檻：本地 v45 測試（10 passed / 17.51s）與全倉庫回歸（673 passed, 30 skipped, 0 failed）已通過；獨立 Codex gpt-6.1-sol 審查 PASS；部署不可變 git archive 至 GB10 後須先通過 GB10 CUDA --smoke（W＝1, U＝2, E＝3, cap＝180, exit 0）方可啟動正式 16 小時安全上限 run。
+- 正式執行命令模板（GB10 本地快照目錄下執行，EXECUTION_HEAD 與 DEADLINE_EPOCH 於啟動時記錄）：
+  PYTHONPATH=. /home/ovm-hms-bot/projects/qrokkun26/venv/bin/python -m qrokkun_ai.v45.supervise \
+    --role Pv45 \
+    --out-dir "${RUN_DIR}" \
+    --source-commit "${EXECUTION_HEAD}" \
+    --control-dir /mnt/minion/88_minion_ro/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37 \
+    --control-pins "${INPUT_DIR}/control-pins.json" \
+    --reference-checkpoint "${INPUT_DIR}/pv37-best160.pt" \
+    --spawner-checkpoint "${INPUT_DIR}/sv24-u980.pt" \
+    --scratch "${SCRATCH_DIR}" \
+    --stop-path "${STOP_PATH}" \
+    --deadline-epoch "${DEADLINE_EPOCH}" \
+    --device cuda
