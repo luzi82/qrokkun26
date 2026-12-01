@@ -1,0 +1,43 @@
+Pv45 正式完成結案：純存活 Hazard 獎勵＋零 Entropy 逆向 KL-PPO（分支 A）
+紀錄時間：2026-12-02 04:20:57 HKT；Unix：1796156457。
+狀態：COMPLETED（工程與閉合驗證完全成功，科學結果未超越 Pv37 BEST，不晉升）。
+本結案僅取代 Pv45 PLANNED／FORMAL NOT STARTED 的現況；預註冊與全部歷史結論保留。
+預註冊：docs/journal/2026-12-02-1796143546-pv45-pure-hazard-zero-entropy-kl-ppo-preregistration.txt。
+設計規格書：docs/designs/pv45_pure_hazard_zero_entropy_kl_ppo.md。
+
+1. 主要科學結果（Paired final64：seeds 800000..800063，P argmax，S stochastic offset 24000000，cap 7200）
+- 選模視窗（validation16，seeds 600000..600015）：
+  - u=0（未優化暖啟動起點）：74,581 frames（77.6885416667s），逐局與已鎖定 Pv37/evaluation-000160.json 完全一致。
+  - RL 更新後邊界（u ∈ {10..1000}，排除 u=0）選出 PRIMARY BEST＝u890（val16＝72.7948s）；terminal u1000（val16＝68.32s）。
+- PRIMARY（Pv45 BEST u890 vs 保存 Pv37 BEST u160）：
+  - Pv45 BEST u890：64.39609375s（247,281 frames，death 64／censor 0）
+  - 舊 Pv37 BEST u160：69.965625s
+  - 候選減對照：−5.56953125s，95% 配對 bootstrap CI（seed 17 / 10000 draws）：[−10.4815950521, −0.7556705729]（整段為負，未能超越 Pv37 BEST）。
+- SECONDARY（Pv45 terminal u1000 vs 保存 Pv37 terminal u1000）：
+  - Pv45 terminal u1000：67.0440104167s（257,449 frames，death 64／censor 0）
+  - 舊 Pv37 terminal u1000：70.72265625s
+  - 候選減對照：−3.6786458333s，95% 配對 bootstrap CI：[−8.2487239583, +0.8751106771]（跨 0，點估計低於對照）。
+- 描述性對照 Pv44（非 PRIMARY 對照）：
+  - Pv45 BEST u890 − Pv44 BEST u950：−1.8911s，95% CI [−7.1004, +3.2149]（跨 0）
+  - Pv45 terminal u1000 − Pv44 terminal u1000：+2.4393s，95% CI [−2.7491, +7.7267]（跨 0）
+
+2. 關鍵機制診斷觀察（Pv44 ＋ Pv45 綜合判讀）
+- Entropy 數學預測完全印證：將 entropy_coef 歸零後，Pv45 的 policy entropy 全程 1,000 輪精準維持在 0.946–1.009（完全消除 Pv44 急升至 1.15–1.19 的溫度模糊化效應）。
+- 即使消除 entropy 膨脹與瞬時距離 shaping，u=0→u=10 依然出現幾乎相同的初期掉分（val16：77.69s → 60.94s，與 Pv44 的 60.89s 幾乎一致），且整體純 on-policy PPO 在 E=20（每輪 ~70,000 幀中僅 20 個稀疏死亡事件、卻跑 ~540 步 Adam）下均收斂至 ~64–67s 平衡點，未能突破 70s 老師。
+- 搭配先前 Pv38 Phase 5（純修正 1 幀必死解析控制器即 +15.47s 至 79.83s），Pv44 與 Pv45 共同支持：在當前 PlayerV35 展平 MLP 表徵與稀疏 on-policy 死亡訊號下，單靠微調 PPO loss／reward 難以突破 70s，下一步需升級至架構表徵（多時域 H1/H3/H6/H12 ＋ 置換不變 Set/Attention）與高密度搜尋／危險狀態重採樣的 Expert Iteration（分支 B）。
+
+3. 程式碼、產物與工程閉合（Provenance & Closure）
+- 凍結實作程式碼 Commit：021dc1191ce9b50b78c19e8ebab71d879e41171f
+- 執行預註冊 Commit（EXECUTION_HEAD）：0d634cba6b34f80b8b4487774485e2097956e509
+- source_tree_sha（87 生產檔，獨立於 v44）：d1fe419b1415bfa0a1d4e6650ba1f1970476b28e0f98864c26a11103d601f3f6
+- 執行時間：2026-12-02T00:49:16+08:00 至 04:19:30+08:00；train total_s＝12,494.52s（warmup 254.7s、rollout_s 10,219.5s、ppo_s 1,179.9s、validation_s 796.8s）；train exit 0、final exit 0、supervisor success＝true，GPU 已釋放無殘留程序。
+- 總樣本與步數帳目：Warmup 20 updates／400 episodes／1,625,757 frames（critic 12,744 steps, actor 0 steps, EV w=20 達 +0.6089）＋ RL 1,000 updates／20,000 episodes／68,980,730 frames（ordinary actor 540,936 steps, ordinary critic 540,936 steps；terminal actor_total＝540,936, critic_total＝553,680）。
+- Strict-load 驗證（GB10 本地副本）：
+  - checkpoint-000000.pt：full＝4e8371333e9d51cafe3872799702e0466a76ac2e33dfebd35f83c898fab99dc4，act＝eaa74ef552b8d29f2d566d7fa544635be4c12ddd619c4c6f5a3e1637a8b834c8，a_steps＝0，c_steps＝0
+  - checkpoint-warmup.pt：full＝a8e1c26fbac00c33ba81dc785154b89c0d4f39432fc67e04d7955f50fa51a2b0，act＝eaa74ef552b8d29f2d566d7fa544635be4c12ddd619c4c6f5a3e1637a8b834c8（0-ULP 未變），a_steps＝0，c_steps＝12,744
+  - checkpoint-000890.pt（BEST）：full＝9119c6208d0ac7045cacea08ed478cb08681b1f9b3e95bccdd629dc97f140524，act＝5aa8d72952b0d33eb92bbbb9ec00d251ec80fbeed3370526b2ac1d41d0d33b1f，a_steps＝480,280，c_steps＝493,024
+  - checkpoint-001000.pt（terminal）：full＝d83d0bf59de59274e0d321b8486981e1d2b19802ab4b3f26daf69f16d1f2028e，act＝97fce559b85642229c881b2caac9ec347efdf8efcd8e6f5dda4da5582c5a714a，a_steps＝540,936，c_steps＝553,680
+- NAS 耐久保存路徑（226 檔、949,582,505 bytes，與 GB10 逐位元一致並通過 `sha256sum -c SHA256SUMS`）：
+  /mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261202-0049-pv45-pure-hazard-zero-ent-kl-ppo-u1000
+- 曲線圖：/mnt/minion/88_minion_rw/owner_inbox/20261202-0421-pv45-vs-pv44-learning-curve.png
+- 範圍限制：單一 seed17、已見 common64 視窗、非等生命週期算力比較；所有檢查點維持 experimental／no-promotion 狀態，不自動開啟後續實驗。
