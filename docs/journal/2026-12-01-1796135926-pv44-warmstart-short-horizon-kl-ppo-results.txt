@@ -1,0 +1,41 @@
+Pv44 正式完成結案：暖啟動 Pv37 BEST Actor＋迭代式 Critic Warmup＋短視窗 KL-PPO
+紀錄時間：2026-12-01 22:38:46 HKT；Unix：1796135926。
+狀態：COMPLETED（工程與閉合驗證完全成功，科學結果未超越 Pv37 BEST，不晉升）。
+本結案僅取代 Pv44 PLANNED／FORMAL NOT STARTED 的現況；預註冊與全部歷史結論保留。
+預註冊：docs/journal/2026-12-01-1796122960-pv44-warmstart-short-horizon-kl-ppo-preregistration.txt。
+設計規格書：docs/designs/pv44_warmstart_short_horizon_kl_ppo.md。
+
+1. 主要科學結果（Paired final64：seeds 800000..800063，P argmax，S stochastic offset 24000000，cap 7200）
+- 選模視窗（validation16，seeds 600000..600015）：
+  - u=0（未優化暖啟動起點）：74,581 frames（77.6885416667s），逐局與已鎖定 Pv37/evaluation-000160.json 完全一致。
+  - RL 更新後邊界（u ∈ {10..1000}，排除 u=0）選出 PRIMARY BEST＝u950（val16＝74.1083s）；terminal u1000（val16＝63.56s）。
+- PRIMARY（Pv44 BEST u950 vs 保存 Pv37 BEST u160）：
+  - Pv44 BEST u950：66.2872395833s（254,543 frames，death 64／censor 0）
+  - 舊 Pv37 BEST u160：69.965625s
+  - 候選減對照：−3.6783854167s，95% 配對 bootstrap CI（seed 17 / 10000 draws）：[−7.64189453125, +0.32955729167]（跨 0，點估計低於 Pv37 BEST，未證實改善或等價）。
+- SECONDARY（Pv44 terminal u1000 vs 保存 Pv37 terminal u1000）：
+  - Pv44 terminal u1000：64.6046875s（248,082 frames，death 64／censor 0）
+  - 舊 Pv37 terminal u1000：70.72265625s
+  - 候選減對照：−6.11796875s，95% 配對 bootstrap CI：[−11.1203190104, −1.1285872396]（整段為負，顯示 terminal 顯著退化）。
+
+2. 關鍵機制診斷觀察（觀察性證據，非單因子因果證明）
+- Critic Warmup 目標達成：W＝20 輪（1,625,757 frames、12,744 critic steps、actor_steps＝0、actor_state_sha 0-ULP 不變）讓短視窗 λ-return Critic 的 explained_variance 由 w=1 的 +0.0024 平穩爬升至 w=20 的 +0.6611（value_mean＝+0.425 vs return_mean＝+0.430），顯著高於無暖啟動長視窗純 PPO（Pv40/41 的 EV＝−0.09..+0.32）。
+- 策略確有實質脫離老師探索且未崩盤：相較 Pv37/Pv42 被 1.0*CE 鎖在 agr＝96.6%–97.0% 且 clipped policy_loss 為正，Pv44 全程 policy_loss 乾淨為負（−0.0029 至 −0.0098）、approx_kl 極穩（0.0083–0.0121）、EV 維持 +0.56..+0.71，ref_agreement 從 100% 降至 73.9%（kl_ref ≈ 0.30），且未退化至 Pv40/41 的 26s。
+- 退化線索（後續假說）：
+  1. Entropy 膨脹：移除 hard_ce 後，−0.005*entropy 在 u=1..10 立刻將 policy entropy 從 0.968 推高至 1.114 並長期停在 1.15–1.19，同步出現 u=0（77.69s）➔ u=10（60.89s）的初期跳水。
+  2. 稀釋的死亡訊號 vs 瞬時距離 shaping：每輪 ~70,000 幀中僅有 20 個死亡事件，在短視窗 γ=0.993 下，其餘 ~98% 幀的獎勵差異僅來自瞬時最近子彈距離 shaping（0.003*min(d/80,1)），與真正決定存活的未來軌跡閃避（例如多步轉折或 H1/H3/H6/H12 清空空間）未對齊。
+
+3. 程式碼、產物與工程閉合（Provenance & Closure）
+- 凍結實作程式碼 Commit：35ffeddf8cc47a7af91146d7f7245430bbbf8451
+- 執行預註冊 Commit（EXECUTION_HEAD）：e72f5bec71d59489a7480660bec2f4804965bf8f
+- source_tree_sha（87 生產檔）：b395f98907620fb8836d2d528a7cf861ab2c1707d62d6bb02bd01060c1ab5625
+- 執行時間：2026-12-01T19:06:14+08:00 至 22:35:53+08:00；supervisor elapsed＝12,568.42s（約 3 小時 29 分）；train total_s＝12,462.26s（warmup 259.2s、rollout_s 10,209.2s、ppo_s 1,166.7s、validation_s 783.2s）；train exit 0、final exit 0、supervisor success＝true，GPU 已釋放無殘留程序。
+- 總樣本與步數帳目：Warmup 20 updates／400 episodes／1,625,757 frames（critic 12,744 steps, actor 0 steps）＋ RL 1,000 updates／20,000 episodes／68,242,234 frames（ordinary actor 535,136 steps, ordinary critic 535,136 steps；terminal actor_total＝535,136, critic_total＝547,880）。
+- Strict-load 驗證（於 GB10 本地副本）：
+  - checkpoint-000000.pt：full＝4e8371333e9d51cafe3872799702e0466a76ac2e33dfebd35f83c898fab99dc4，act＝eaa74ef552b8d29f2d566d7fa544635be4c12ddd619c4c6f5a3e1637a8b834c8，a_steps＝0，c_steps＝0
+  - checkpoint-warmup.pt：full＝0e181a902871019bb3048351674fc8c30e4b7f0aee13868e11e6c80d7961f9fc，act＝eaa74ef552b8d29f2d566d7fa544635be4c12ddd619c4c6f5a3e1637a8b834c8（0-ULP 未變），a_steps＝0，c_steps＝12,744
+  - checkpoint-000950.pt（BEST）：full＝17fb4082ba0c348d4847bc7aa5b5960b04b53fd22712b9cc328f07b2109f7807，act＝c39da1e73efaaa3603106a284ccd14643f6920e8a6f79a92b8f0dbacff34cabb，a_steps＝507,736，c_steps＝520,480
+  - checkpoint-001000.pt（terminal）：full＝969b977cbf7f955d3e8220427f42b4b3fb7a689cfb34258889be1f24cdc853b5，act＝92da6dd5a0e475526267b978c1c9d26bcae755cf0a01fe474e0ffc4da822e2d4，a_steps＝535,136，c_steps＝547,880
+- NAS 耐久保存路徑（226 檔、949,582,166 bytes，已通過 `sha256sum -c SHA256SUMS` 與 GB10 位元數全吻合）：
+  /mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261201-1906-pv44-warmstart-kl-ppo-u1000
+- 範圍限制：單一 seed17、已見 common64 視窗、非等生命週期算力比較；所有檢查點維持 experimental／no-promotion 狀態，不自動開啟後續實驗。
