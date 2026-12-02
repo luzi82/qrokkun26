@@ -1,0 +1,86 @@
+Pv47 正式結案：舊 PlayerV35＋完整 Pv46 新老師配方
+記錄時間：2026-12-03 01:25:42 HKT；狀態：FORMAL COMPLETED，科學結果明確負向，不晉升。
+本紀錄僅取代 Pv47 PLANNED／FORMAL NOT STARTED 現況（superseded status）；預註冊與歷史結論全部保留。
+預註冊：docs/journal/2026-12-02-1796220892-pv47-v35-new-teacher-preregistration.txt。
+
+研究問題與結論
+問題：保留完整 Pv46 新老師配方後，舊模型套件能否保存 Pv46 約101秒的能力？
+本次答案是否定的：PRIMARY 平均損失35.11458333333333秒，SECONDARY 損失36.02942708333334秒。
+兩個95%區間整段為負，支持此配方、seed17、固定預算與已見64窗口下明確較差，並非「無法判定」。
+學生從未訓練u0確有學習，但未保存 Pv46 能力；工程完整完成不代表科學收益。
+本結果支持本次執行不能捨棄 Pv46 NN＋特徵套件而不付出大幅損失。
+這是舊NN＋舊特徵＋歷史初始化的條件式套件比較，不是新老師單獨消融。
+不能分離 attention、工程化多時域特徵、初始化、最佳化與狀態曝光的個別效果。
+不證明所有預算／所有seed下舊模型不可能成功，也不證明拓樸普遍必要或NN老師有固有上限。
+
+實際學生與固定配方
+學生為 PlayerV35 flat MLP，hidden472、actor／critic input344，raw64＋原 H12 top12 特徵。
+未加入 V46 子彈8D tokens、多時域 H1/H3/H6/H12、共享 action scorer 或 attention。
+觀測為與 Pv46 相同的 unfiltered encode_obs_v21，64顆子彈全部保留，無 harmless filter。
+actor／critic 各自匹配原未訓練u0；兩者初始權重彼此不同，非相同 actor／critic 權重。
+完整初始state SHA：fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+沿歷史84→344零嵌入、fresh雙Adam，非訓練warmstart、非native344隨機初始化，無critic warmup。
+精確沿用 compute_teacher_v46，老師讀全部64顆，而非學生 H12 top12 特徵的截斷集合。
+正常 H12 margin2；高危 d1=3、d2=15 兩階段轉折，H1安全優先。
+監督為0.65 hard CE＋0.35 soft CE，critical soft temperature25；不是NN teacher T1。
+高危原始權重5，其餘1，以整個update全批平均正規化，非每minibatch重新正規化。
+actor＝1.0加權CE＋0.3 PPO−0.002 entropy；critic＝0.5 MSE，獨立參數與Adam。
+gamma=.993、lambda=.97、真死亡−5、reward scale=.2、distance shaping=0。
+actor lr=.0003、critic lr=.001、epochs4、minibatch512、clip=.2、max grad norm1。
+老師只標記學生到訪狀態；訓練動作為學生stochastic，validation／final皆純NN argmax。
+評估沒有teacher、search、shield或動作override；對手為凍結stochastic Sv24 u980。
+
+預算、選模與初始化診斷
+完成1000 updates，每update合計20 episodes，共20000局；10 workers分工，不再乘10。
+訓練seeds100000..119999；P offset26000000、S offset25000000、排列base27000017＋update。
+validation固定600000..600015，final固定800000..800063；評估S offset24000000。
+每局cap7200 frames＝120秒；單一training seed17，非多seed平均。
+u0與每10 updates共101份checkpoint／101次validation；u0不參與BEST。
+BEST按u10..1000 validation TOTAL frames嚴格改善選出，同分保留最早，實選u880。
+BEST validation＝71.95625秒；terminal u1000 validation＝58.184375秒，均不是final成績。
+u0 validation＝4.304166666666666秒；保存Pv46 u0＝11.7375秒。
+兩者架構與初始化不同，此差異符合原契約，不是gate失敗，也不表示相同seed有相同權重。
+
+預定比較：final64存活秒數（候選減保存Pv46）
+PRIMARY：BEST u880＝65.80286458333333；Pv46 BEST u460＝100.91744791666666。
+PRIMARY差＝−35.11458333333333；95% CI [−40.5601171875, −29.6219921875]。
+SECONDARY：terminal u1000＝63.11302083333333；Pv46 terminal u1000＝99.14244791666667。
+SECONDARY差＝−36.02942708333334；95% CI [−41.69966145833334, −30.41086588541667]。
+BEST與terminal為不同state，各實評64局；BEST合計252683 frames、death64／censor0。
+terminal合計242354 frames、death64／censor0；不能由validation代替以上final。
+逐seed配對bootstrap seed17／10000重抽；既有獨立父流程由原始配對資料驗證上述實值。
+CI僅描述此已見窗口、固定兩份學得策略的差異，非fresh generalization或training-seed母體推論。
+不需要另設5秒／非劣性門檻才能辨認這個明確負向效果；不依final改選terminal或交換主次。
+
+曝光、成本與完整性
+實際訓練62499270 frames，Pv46保存曝光104284445 frames；只匹配episodes／updates，並未匹配frames。
+普通actor與critic各490312 optimizer steps，無aux optimizer；不宣稱兩臂steps或總算力相等。
+整體controller group wall＝10844.127129496992秒；不把重疊worker wall相加當總耗時。
+訓練timing total＝10669.038941571998秒；rollout8197.5355、batch419.3572、PPO1348.2340秒。
+validation649.3954、checkpoint10.2710、cleanup0.3130秒；host計時非互斥GPU成本量測。
+較短耗時包含曝光差異，不是backend加速證據；未據此宣稱精確GPU成本優勢。
+全部101份checkpoint FILE hash與validation數值／選模已由既有驗證檢查。
+實際tensor嚴格有限值、state／初始身份、fresh Adam與terminal steps驗證範圍為u0／880／1000。
+不把此範圍擴寫成全部101份tensor驗證，也不宣稱evaluation hash已綁定closed。
+訓練10與final10 workers具各自唯一PID／CPU，無CUDA初始化，皆記錄相同104來源與凍結S驗證。
+S結束worker state保持不變；closed綁定訓練workers hash，final-workers統計另存，不虛構同等綁定。
+
+來源身分與可追溯證據
+A＝/mnt/minion/88_minion_rw/projects/qrokkun26/assets/20261202-215533-pv47-v35-new-teacher。
+R＝/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261202-222016-pv47-v35-new-teacher-u1000。
+C＝/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261202-1423-pv46-set-attn-turn-escape-u1000。
+正式身份依A/formal-launch.json；契約與封存依owner-contract.json、code-commit.json、prereg-commit.json。
+候選code＝219487bcf270a651646181fa5b4b37d174d44609；預註冊commit＝e74081de227dbed5902bb0bd67c226ae6b3616bf。
+104來源digest＝4c8c93021698a1504aa4d57e839a062acd8c96a0432a84cfa5a7e77ecd9f8d54，文件不改此生產指紋。
+保存Pv46自有89來源digest＝fc8c855b6de00956699353fdc0a5c6e0e5daa79633618ef4f4dbc4b60515392c。
+Pv46 execution＝28dd37f591dd6609f2cbac7f7d255ab30ad43212；218控制pins與間接舊Pv37 215 pins沿既有鏈保留。
+數值證據：R/manifest.json、closed.json、status.json、updates.jsonl、evaluation-*.json、final*.json、timing.json。
+資源證據：R/workers.json、final-workers.json、R.launcher/controller.json及status.json。
+A/formal-results-verified.json與formal-supervisor-exit.json記錄完成與既有核對結果。
+正式起於2026-12-02T22:20:16.308902+08:00；完成於2026-12-03T01:21:23.169338+08:00。
+train／final／supervisor均exit0；errors／owner_stop皆空，controller success，group_members／zombies皆空。
+既有結果驗證記錄GPU idle；16h安全上限（train15h、final1h、cleanup120秒）前完整結束，非部分成功。
+既有父流程測試metadata：focused21 passed／4.51秒，full701 passed／30 skipped／284.03秒；本次未重跑。
+本次僅文件結案，無新測試、Torch／checkpoint載入、episode、GPU、SSH、網路、調參、重跑或seed掃描。
+未新增Pv37 CI、原始老師64測試或控制組重跑；不啟動後繼研究、不自動晉升、不投入前端正式使用。
+僅追加README與版本目錄；不stage／commit／push，全部既有報告與planned歷史保留。

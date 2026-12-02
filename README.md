@@ -358,3 +358,6 @@ Pv46 正式完成（2026-12-02）：[Set-Attention 多時域純 NN（PlayerV46�
 
 
 Pv47 PLANNED／FORMAL NOT STARTED（2026-12-02）：[舊 PlayerV35＋完整 Pv46 新老師配方預註冊](docs/journal/2026-12-02-1796220892-pv47-v35-new-teacher-preregistration.txt)。保留未過濾 raw64、精確 v46 階層老師、全 update 正規化5x高危 DAgger及短視窗純 Hazard 輔助 PPO；學生替換為 hidden472／input344 舊架構與 H12 top12 特徵、原未訓練零嵌入 u0、fresh雙Adam。固定1000 updates／20000 episodes，PRIMARY對保存Pv46 BEST460（100.9174479167秒），SECONDARY對保存terminal1000（99.1424479167秒）；單seed17／已見64描述性paired CI，不設非劣性門檻、CI跨0不證明等價。部署104來源／218控制pins已有驗證，runtime gates仍REQUIRED／pending；正式前須完成gates及預註冊提交。無正式結果或晉升，全部歷史保留，NO_PUSH。
+
+
+Pv47 正式完成（2026-12-03）：[舊 PlayerV35＋完整 Pv46 新老師配方結案](docs/journal/2026-12-03-1796232342-pv47-v35-new-teacher-results.txt)。完成1000 updates／20000 episodes／62499270 frames，普通actor／critic各490312 steps，train／final／supervisor exit0。PRIMARY BEST u880＝65.80286458333333s vs保存Pv46 BEST u460＝100.91744791666666s，差−35.11458333333333s、95% CI [−40.5601171875, −29.6219921875]；SECONDARY terminal1000＝63.11302083333333s vs99.14244791666667s，差−36.02942708333334s、CI [−41.69966145833334, −30.41086588541667]。兩區間全負，此配方／seed17／固定預算／已見64窗口下明確較差；從u0有學習但未保存Pv46能力，不依final改選、不晉升。比較包含舊NN、H12特徵及歷史未訓練初始化，不能單獨歸因attention或推論所有seed／預算下舊模型不可能成功；與Pv46的104284445 frames未匹配，較短耗時不證明backend加速。僅取代PLANNED／FORMAL NOT STARTED現況，預註冊與歷史完整保留；本次僅文件，無新計算或後繼研究，NO_PUSH。
