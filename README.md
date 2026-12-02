@@ -355,3 +355,6 @@ Pv46 PLANNED／FORMAL NOT STARTED（2026-12-02）：[Set-Attention 多時域純 
 
 
 Pv46 正式完成（2026-12-02）：[Set-Attention 多時域純 NN（PlayerV46）＋106s 階層轉折老師（分支 B）結案](docs/journal/2026-12-02-1796214292-pv46-set-attention-turn-escape-dagger-ppo-results.txt)。完成 `U=1000 / E20`（104,284,445 frames，5h59m，`exit 0`）。純 NN `argmax` 推論大幅突破 70s 天花板：**`PRIMARY BEST u460 = 100.9174s`**（`18/64` 撐滿 120s）vs 舊 `Pv37 BEST u160 = 69.9656s`（差 **`+30.9518s`**，95% CI **`[+26.2385, +35.6352]`**，62 勝 / 2 負）；**`SECONDARY terminal u1000 = 99.1424s`**（`19/64` 撐滿 120s）vs 舊 `70.7227s`（差 **`+28.4198s`**，95% CI **`[+22.9919, +33.8290]`**）。待擁有者決定是否晉升或做 fresh held-out 確認，歷史條目保留。
+
+
+Pv47 PLANNED／FORMAL NOT STARTED（2026-12-02）：[舊 PlayerV35＋完整 Pv46 新老師配方預註冊](docs/journal/2026-12-02-1796220892-pv47-v35-new-teacher-preregistration.txt)。保留未過濾 raw64、精確 v46 階層老師、全 update 正規化5x高危 DAgger及短視窗純 Hazard 輔助 PPO；學生替換為 hidden472／input344 舊架構與 H12 top12 特徵、原未訓練零嵌入 u0、fresh雙Adam。固定1000 updates／20000 episodes，PRIMARY對保存Pv46 BEST460（100.9174479167秒），SECONDARY對保存terminal1000（99.1424479167秒）；單seed17／已見64描述性paired CI，不設非劣性門檻、CI跨0不證明等價。部署104來源／218控制pins已有驗證，runtime gates仍REQUIRED／pending；正式前須完成gates及預註冊提交。無正式結果或晉升，全部歷史保留，NO_PUSH。

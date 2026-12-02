@@ -1,0 +1,85 @@
+Pv47：舊 PlayerV35 套件配合完整 Pv46 新老師配方之預註冊
+記錄時間：2026-12-02 22:14:52 HKT；狀態：PLANNED／FORMAL NOT STARTED。
+本紀錄固定研究契約；尚無候選正式訓練、最終結果或晉升結論。
+
+研究問題與比較範圍
+問題是舊模型能否在完整 Pv46 新老師配方下達到保存 Pv46 的表現。
+Pv46 聯合包有四項成分：新 NN／特徵、階層轉折老師、5x 高危 DAgger、短視窗純 Hazard 輔助 PPO。
+本臂保留後三項及全部其餘 Pv46 配方與未過濾觀測，替換 NN／特徵套件及其原始初始化。
+因此不是只改兩個超參數，也不單獨識別學得拓樸的因果效果。
+比較對象是「舊架構＋舊特徵＋原始初始化」套件；不推論新模型普遍必要。
+
+學生、觀測與初始化
+學生精確沿用 PlayerV35：flat MLP、hidden472、actor／critic 各 input344。
+輸入保留 raw64 與原 H12 top12 特徵；64 顆 raw 子彈全部未過濾，對齊 Pv46 encode_obs_v21。
+不得向學生加入 V46 物理 8D token、多時域 H1/H3/H6/H12、共享 action scorer 或 attention。
+原 H12 特徵預測仍允許；它是固定輸入計算，不是搜尋動作控制器。
+actor 與 critic 均從原始未訓練 u0 開始，使用舊 84→344 零嵌入。
+初始 player state SHA：fd355475c38bdfcd065c13bd5d1b92ddb33327f3533f08baedb92b788fc05fb0。
+兩個 Adam 均 fresh；不承接訓練權重、optimizer，不作 critic warmup，也不是 native344 隨機初始化。
+候選與 Pv46 是不同權重形狀及初始化實現；共同 seed17 不表示相同初始權重 realization。
+對手固定為同一凍結 Sv24 u980；S stochastic，validation／final 的 P argmax。
+S 檔案 SHA：554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0。
+
+老師與學習目標
+直接 import qrokkun_ai.v46.teacher.compute_teacher_v46，沒有重寫運動學老師、另創演算法或調參。
+老師使用同一未過濾觀測的全部64顆，並非沿舊模型 top12 截斷。
+正常列採 H12、margin2；高危列採兩階段 d1=3／d2=15，H1 安全優先。
+監督混合為 0.65 hard CE＋0.35 soft CE；critical soft scores 的 temperature=25。
+這不是凍結 NN teacher T1；老師只標記學生 stochastic rollout 所到訪的訓練狀態。
+高危列原始權重5、其餘1，再以整個 update 全批權重平均正規化，禁止每 minibatch 重新正規化。
+actor loss＝1.0 加權混合 CE＋0.3 PPO−0.002 entropy。
+critic loss＝0.5 MSE，target 為學生自身 rollout 的 returns，actor／critic 獨立參數與 optimizer。
+gamma=.993、lambda=.97、真死亡−5、reward scale=.2、distance shaping=0。
+actor lr=.0003、critic lr=.001、epochs4、minibatch512、PPO clip=.2、max grad norm1。
+訓練執行動作只來自學生 stochastic policy，不執行老師動作。
+validation／final 為純 NN argmax，不作 teacher forward、search、shield 或 action safety override。
+
+固定預算與選模
+單一 training seed17，1000 updates，每 update 合計20 episodes，10 workers 分工。
+總訓練20,000 episodes，不能再乘 workers；不以分數提前停訓。
+訓練 seeds 固定100000..119999；P RNG offset26,000,000，S offset25,000,000。
+更新排列 RNG base27,000,017＋update；評估 S offset24,000,000。
+每局正常上限7200 frames＝120實際模擬秒，不改 cap 或遊戲時間尺度。
+u0 先驗證，再於10、20、…、1000驗證；同一已見16 seeds600000..600015。
+總計101份 checkpoint 與101次 validation；u0 僅診斷，不參與 BEST。
+BEST 僅從10..1000按 validation TOTAL frames 嚴格改善選出，同分保留最早更新。
+final 固定已見64 seeds800000..800063，同一凍結 S stochastic／P argmax、正常7200 cap。
+每個不同的 selected BEST／terminal state 只評一次；兩者 state 相同時重用相同結果。
+PRIMARY：候選 validation-selected BEST 對保存 Pv46 BEST u460，均值100.9174479167秒。
+SECONDARY：候選 terminal u1000 對保存 Pv46 terminal u1000，均值99.1424479167秒。
+不得依 final 換 BEST、交換主次、調參、掃 seed、重跑或增加新臂；不自動晉升。
+
+保存對照與來源身分
+保存 Pv46 路徑：/mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261202-1423-pv46-set-attn-turn-escape-u1000。
+實讀 manifest／closed／final JSON 確認 completed1000、BEST460、final complete 及上述兩個均值。
+Pv46 自有89個來源檔，source SHA fc8c855b6de00956699353fdc0a5c6e0e5daa79633618ef4f4dbc4b60515392c。
+其 execution head 為28dd37f591dd6609f2cbac7f7d255ab30ad43212，不混同候選 commit。
+候選 code commit：219487bcf270a651646181fa5b4b37d174d44609。
+候選104個來源檔 digest：4c8c93021698a1504aa4d57e839a062acd8c96a0432a84cfa5a7e77ecd9f8d54。
+候選以不可變、無 .git 的 source archive 部署；文件更新不改該生產來源指紋。
+deployment-verified.json 記錄 verified=true、source_files104、control_pins218、S_file_verified=true。
+control-pins.json 實含218項；Pv46 manifest 的間接舊 Pv37 control_pin 為215項，沿既有驗證鏈保存。
+不另重跑 Pv46／Pv37 對照，也不要求額外 Pv37 CI。
+
+統計解讀與完整揭露
+逐 seed 計算候選減 Pv46 的存活秒數差；paired bootstrap seed17、10,000重抽、95% CI。
+這是單一訓練 seed、已知窗口上的描述性區間，非 fresh generalization 或母體因果推論。
+不設5秒、非劣性、成功分數或等價門檻；CI跨0不證明等價。
+超越舊歷史約70秒，不自動表示已達到約101秒的 Pv46。
+僅匹配 episodes／updates，不宣稱 frames、optimizer steps 或總算力匹配，結案須報實際 exposure。
+保留全部負向、零效果、中斷與未完成結果；不以工程通過替代科學收益。
+
+啟動條件與安全邊界
+本次僅撰寫文件；未執行測試、checkpoint 載入、episode、GPU、SSH 或網路工作。
+實讀指定 implementation/full-parent.stdout 尾端為701 passed、30 skipped、284.03秒；屬既有工程證據。
+目前未見 gates-verified.json；runtime gates 仍 REQUIRED／pending，不把部署驗證當 runtime 通過。
+正式前須完成 runtime gates、保存 verified=true 證據及提交本預註冊；由主流程更新啟動快照。
+來源 contract 的 launch_ready=false 是撰寫期 metadata，本紀錄不改值或假稱 true，也不把它當科學協定。
+正式起時計時與絕對截止時間只能在 gates 及預註冊提交後設定；此處不虛構正式啟動日期。
+單次執行16小時絕對安全上限：train最多15小時，final預留1小時，內含120秒清理餘量。
+此上限不是 ETA，也不要求跑滿；不自動 retry／resume。
+任何已觀察失敗、STOP、deadline 或清理問題都阻擋後續階段；清理並回收直接子行程。
+記錄全部已觀察的主行程／worker／清理失敗與擁有者停止事件，不新增錯誤優先矩陣或吞掉事件。
+本預註冊不取代任何舊實驗結論；所有歷史完整保留，無自動後續實驗。
+本地提交可由後續主流程執行；本次不 stage／commit／push，NO_PUSH。
