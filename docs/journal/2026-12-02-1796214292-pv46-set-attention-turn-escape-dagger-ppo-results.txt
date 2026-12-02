@@ -1,0 +1,37 @@
+Pv46 正式完成結案：Set-Attention 多時域純 NN（PlayerV46）＋106s 階層轉折老師（分支 B）
+紀錄時間：2026-12-02 20:24:52 HKT；Unix：1796214292。
+狀態：COMPLETED（工程、閉合驗證與配對統計大幅突破；推論為 100% 純 NN argmax，無 teacher／無搜尋／無遮罩；維持 experimental／no-promotion 直到擁有者決定是否晉升）。
+本結案僅取代 Pv46 PLANNED／FORMAL NOT STARTED 的現況；預註冊與全部歷史結論保留。
+預註冊：docs/journal/2026-12-02-1796192444-pv46-set-attention-turn-escape-dagger-ppo-preregistration.txt。
+設計規格書：docs/designs/pv46_set_attention_turn_escape_dagger_ppo.md。
+
+1. 主要科學結果（Paired final64：seeds 800000..800063，純 PlayerV46 NN argmax，S stochastic offset 24000000，cap 7200）
+- 選模視窗（validation16，seeds 600000..600015）：
+  - u=0（隨機初態）：11,268 frames（11.7375s）；u=10 即躍升至 91.55s，u=50 達 100.50s，u=100 達 103.74s。
+  - RL 更新後邊界（u ∈ {10..1000}，排除 u=0）選出 PRIMARY BEST＝u460（val16＝111.9604s，超越 106.33s 純觀測老師於同視窗之表現）；terminal u1000（val16＝94.41s）。
+- PRIMARY（Pv46 BEST u460 vs 保存 Pv37 BEST u160）：
+  - Pv46 BEST u460：100.9174479167s（387,523 frames，death 46／censored 18 局撐滿 120s 上限，min＝61.52s，max＝120.00s）
+  - 舊 Pv37 BEST u160：69.965625s（death 64／censored 0）
+  - 候選減對照：+30.9518229167s（+44.2%），95% 配對 bootstrap CI（seed 17 / 10000 draws）：[+26.2385286458, +35.6351692708]（整段大幅正值；逐局 62 勝／0 平／2 負）。
+- SECONDARY（Pv46 terminal u1000 vs 保存 Pv37 terminal u1000）：
+  - Pv46 terminal u1000：99.1424479167s（380,707 frames，death 45／censored 19 局撐滿 120s 上限，min＝62.93s，max＝120.00s）
+  - 舊 Pv37 terminal u1000：70.72265625s
+  - 候選減對照：+28.4197916667s，95% 配對 bootstrap CI：[+22.9919401042, +33.8289713542]（整段大幅正值；逐局 55 勝／0 平／9 負）。
+
+2. 關鍵機制與效率觀察
+- 純 NN 架構與推論效率：PlayerV46（329,734 參數，較 PlayerV35 少 58%；單核 CPU 推論 1.064 ms/frame，比 PlayerV35 快 21%）於高危幀的 H1 立即致死率由 u=1 的 11.5% 迅速壓低並長期維持在 0.5%–0.7%，整體老師一致率達 95.6%、高危幀一致率達 40%–44%，短視窗 Critic EV 全程穩定在 +0.60..+0.75。
+- 歸因與範圍誠實宣告：本突破屬於分支 B 四項組件（PlayerV46 架構＋106.33s 階層轉折老師＋5x 全批正規化高危加權＋短視窗純 Hazard 輔助 PPO）的聯合效果，單一訓練 seed＝17，評估視窗為已見 common64（800000..800063）；因存活大幅拉長，固定 U＝1000／E＝20 實際累積 104,284,445 訓練幀（約為 Pv44/45 之 1.5 倍）。若需獨立確認泛化或拆解架構 vs 老師各自貢獻，應另行規劃 fresh held-out 視窗或多 seed／單因子消融。
+
+3. 程式碼、產物與工程閉合（Provenance & Closure）
+- 凍結實作程式碼 Commit：8de8d9c80cdcdc67dd2b04445454488fc29237f9
+- 執行預註冊 Commit（EXECUTION_HEAD）：28dd37f591dd6609f2cbac7f7d255ab30ad43212
+- source_tree_sha（89 生產檔，獨立於 v44/v45）：fc8c855b6de00956699353fdc0a5c6e0e5daa79633618ef4f4dbc4b60515392c
+- 執行時間：2026-12-02T14:23:28+08:00 至 20:23:05+08:00（5h59m37s）；train total_s＝21,450.48s（rollout_s 13,252.0s、batch_s 1,051.1s、ppo_s 6,132.6s、validation_s 996.0s）；train exit 0、final exit 0、supervisor success＝true，GPU 已釋放無殘留程序。
+- 總樣本與步數帳目：U＝1000 updates／20,000 episodes／104,284,445 frames；terminal actor_total＝816,748 steps、critic_total＝816,748 steps（best u460＝368,088 steps）。
+- Strict-load 驗證（GB10 本地副本）：
+  - checkpoint-000000.pt：full＝7b20ccec8879d9ecedab5ca7ffd471032728f61124c7180629b3d5a7509a16da，act＝b706d27a6335e27827a64e7df882da4a99af31cfb69f411bd52ca72a6bd4f731，a_steps＝0，c_steps＝0
+  - checkpoint-000460.pt（BEST）：full＝036f27e524d14ca0dbfc631f1ed4184f42fa70b2351750a0ad3dbbe9348a2671，act＝44ecbcaa2374e742821791c3eff4d03db743539d494b81a39d944be0f8efff1f，a_steps＝368,088，c_steps＝368,088
+  - checkpoint-001000.pt（terminal）：full＝c1b51a3f3fbac0376eb36c1a5a5e061876f31715a88163ef188e90b01fdee8d0，act＝ef39463a7070a723c2b8e0b8d72e5e5ab1c5187962c3565841c1b7fa5f38569a，a_steps＝816,748，c_steps＝816,748
+- NAS 耐久保存路徑（224 檔、407,268,846 bytes，與 GB10 逐位元一致並通過 `sha256sum -c SHA256SUMS`）：
+  /mnt/minion/88_minion_rw/projects/qrokkun26/runs/20261202-1423-pv46-set-attn-turn-escape-u1000
+- 曲線與配對分析圖：/mnt/minion/88_minion_rw/owner_inbox/20261202-2025-pv46-learning-curve.png

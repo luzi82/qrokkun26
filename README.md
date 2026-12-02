@@ -352,3 +352,6 @@ Pv45 正式完成（2026-12-02）：[純存活 Hazard 獎勵＋零 Entropy 逆�
 
 
 Pv46 PLANNED／FORMAL NOT STARTED（2026-12-02）：[Set-Attention 多時域純 NN（PlayerV46）＋106s 階層轉折老師（分支 B）預註冊](docs/journal/2026-12-02-1796192444-pv46-set-attention-turn-escape-dagger-ppo-preregistration.txt)與[設計規格書](docs/designs/pv46_set_attention_turn_escape_dagger_ppo.md)。全新置換不變 64 子彈 Set/Attention＋多時域 `H1/H3/H6/H12` 共享動作評分純 NN `PlayerV46` 搭配純觀測 106.33s 階層轉折逃生老師、5x 高危加權 DAgger 與短視窗純 Hazard 輔助 PPO，從零訓練 `U=1000 / E20`（`seed=17`），推論 100% 純 NN 對照保存 `Pv37 BEST u160` 與 `terminal u1000`；待 GB10 CUDA smoke 與正式啟動，歷史條目保留。
+
+
+Pv46 正式完成（2026-12-02）：[Set-Attention 多時域純 NN（PlayerV46）＋106s 階層轉折老師（分支 B）結案](docs/journal/2026-12-02-1796214292-pv46-set-attention-turn-escape-dagger-ppo-results.txt)。完成 `U=1000 / E20`（104,284,445 frames，5h59m，`exit 0`）。純 NN `argmax` 推論大幅突破 70s 天花板：**`PRIMARY BEST u460 = 100.9174s`**（`18/64` 撐滿 120s）vs 舊 `Pv37 BEST u160 = 69.9656s`（差 **`+30.9518s`**，95% CI **`[+26.2385, +35.6352]`**，62 勝 / 2 負）；**`SECONDARY terminal u1000 = 99.1424s`**（`19/64` 撐滿 120s）vs 舊 `70.7227s`（差 **`+28.4198s`**，95% CI **`[+22.9919, +33.8290]`**）。待擁有者決定是否晉升或做 fresh held-out 確認，歷史條目保留。
