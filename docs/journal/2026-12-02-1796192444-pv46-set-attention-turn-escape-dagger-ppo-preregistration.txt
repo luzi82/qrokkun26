@@ -1,0 +1,44 @@
+Pv46 PLANNED／FORMAL NOT STARTED：Set-Attention 多時域純 NN（PlayerV46）＋106s 階層轉折老師（分支 B）預註冊
+建立時間：2026-12-02 Asia/Hong_Kong；Unix：1796192444。
+狀態：PLANNED／FORMAL NOT STARTED（撰寫與提交當下尚未於 GB10 啟動任何 Pv46 CUDA smoke 或正式訓練）。
+設計規格書：docs/designs/pv46_set_attention_turn_escape_dagger_ppo.md（已通過 3 路 gpt-6.1-sol Goldfish 審查 deleg_f75d29e6 及獨立 Codex gpt-6.1-sol 唯讀程式碼審查 PASS）。
+
+1. 科學假說與歸因邊界（Falsifiable Hypothesis & Attribution）
+- 核心問題：在分支 A（Pv44 66.29s、Pv45 64.40s BEST／67.04s terminal）排除 PlayerV35 純 PPO 調參突破 70s 後，本實驗（分支 B）同步升級四項聯合組件：（1）完全解耦、置換不變 64 子彈 Set＋2-head Attention 與多時域 H1/H3/H6/H12 共享動作評分之純 NN 架構 PlayerV46；（2）前置 CPU 實測於 validation16 達 106.33s（7/16 撐滿 120s、3.07% 高危觸發率）之純觀測階層 H12＋2 階段轉折逃生老師 teacher_v46（d1=3, d2=15, H1>0 優先）；（3）全批正規化 5 倍高危幀加權 DAgger（1.0×(0.65 hard + 0.35 soft)）；（4）短視窗純 Hazard 輔助 PPO（0.3×PPO, gamma=0.993, lam=0.97, death=-5.0, reward_scale=0.2, entropy_coef=0.002）——從零訓練 U＝1000／E＝20 後，純學生 NN（推論零 teacher、零 search、零 action mask）能否於配對 final64 視窗（800000..800063）顯著超越保存的 Pv37 BEST u160（69.965625s）？
+- 歸因聲明：Pv46 為分支 B 聯合突破實驗，不對架構、老師、高危加權與短視窗 PPO 宣稱單因子因果歸因；單一 training seed＝17、已見 final64 視窗，無自動晉升。
+
+2. 凍結程式碼與輸入身分（Frozen Code & Input Provenance）
+- 凍結實作程式碼 Commit（CODE_COMMIT）：8de8d9c80cdcdc67dd2b04445454488fc29237f9
+- v46 生產程式碼指紋（source_tree_sha，89 個生產檔，獨立於 v44/v45，排除 tests 與 docs）：
+  fc8c855b6de00956699353fdc0a5c6e0e5daa79633618ef4f4dbc4b60515392c
+- PlayerV46 初始狀態（random_player_v46(seed=17)，fork_rng 隔離，總參數 329,734：Actor 182,531、Critic 147,203）：
+  - initial_player_state_sha：7b20ccec8879d9ecedab5ca7ffd471032728f61124c7180629b3d5a7509a16da
+  - initial_actor_state_sha：b706d27a6335e27827a64e7df882da4a99af31cfb69f411bd52ca72a6bd4f731
+  - initial_critic_state_sha：b6d5ee0b4af6dea4c64e51c4668c9a88b0e945272138ae7946592fef14a949e8
+- 凍結對手 Spawner（Sv24 best u980，stochastic CPU）：
+  - whole-file SHA-256：554290b6c17a280dbfb8bb4076583a1230b278bf73a24a701f66fca76e5bfcc0
+  - spawner_state_sha：3db671ed476886b8e9640beff0e0724a66b1a72263b55be2e988078061e69b63
+- 保存歷史對照目錄（不重跑）：
+  /mnt/minion/88_minion_ro/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37
+
+3. 固定超參數、種子視窗與選模契約（Fixed Knobs & Selection）
+- 環境與觀測：Gv36 正常難度（v37.world.LearnedEnv，clock 0），標準未過濾 encode_obs_v21（player[6], bullets[64,4], pad[64]），cap＝7200 frames（120 秒），10 顆 X925 CPU rollout workers（--pin-cores on），Learner 綁定單顆 X925 大核。
+- 獎勵與 GAE：純存活 Hazard 獎勵（alive＝DT, distance_shaping_coef＝0.0, death_penalty＝−5.0, cap 截斷無死亡懲罰並 bootstrap）；gamma＝0.993, lam＝0.97, reward_scale＝0.2。
+- 訓練與優化：U＝1000 updates × 20 episodes（seeds 100000..119999；P_offset＝26000000, S_train_offset＝25000000, perm_seed＝27000017+u），chunk＝2048 計算 teacher_v46（d1=3, d2=15, r=2.6, H12_margin=2.0, soft_temp=25.0），全批正規化 critical_weight＝5.0，loss_actor＝1.0*teacher_loss + 0.3*ppo_policy_loss − 0.002*entropy，loss_critic＝0.5*MSE，actor_lr＝3e-4, critic_lr＝1e-3, epochs＝4, minibatch＝512（保留尾批）, clip＝0.2, max_grad_norm＝1.0。
+- 驗證與選模：validation16（600000..600015，P argmax，S offset 24000000）於 u ∈ {0, 10, 20, ..., 1000}；無 Pv37 u=0 歷史軌跡門檻（新架構從零起跑）；PRIMARY BEST 嚴格從 u ∈ {10, 20, ..., 1000} 選出（排除 u=0），SECONDARY 為 terminal u1000。
+- 最終配對評估（final64）：seeds 800000..800063，純 PlayerV46 argmax NN，對照保存 Pv37 BEST u160（69.965625s）與 terminal u1000（70.72265625s）做 10000 次配對 bootstrap 95% CI（seed 17）。
+
+4. 啟動前門檻與執行命令模板（Gates & Launch Template）
+- 門檻：本地 v46 測試（7 passed / 17.08s，單核推論 1.064ms/frame 比 PlayerV35 快 21%）與全倉庫回歸（680 passed, 30 skipped, 0 failed）已通過；獨立 Codex gpt-6.1-sol 審查 PASS；部署不可變 git archive 至 GB10 後須先獨立核對 GB10 PyTorch 初始 state_sha 並通過 GB10 CUDA --smoke（U＝2, E＝3, cap＝180, exit 0）方可啟動正式 16 小時安全上限 run。
+- 正式執行命令模板（GB10 本地快照目錄下執行，EXECUTION_HEAD 與 DEADLINE_EPOCH 於啟動時記錄）：
+  PYTHONPATH=. /home/ovm-hms-bot/projects/qrokkun26/venv/bin/python -m qrokkun_ai.v46.supervise \
+    --role Pv46 \
+    --out-dir "${RUN_DIR}" \
+    --source-commit "${EXECUTION_HEAD}" \
+    --control-dir /mnt/minion/88_minion_ro/projects/qrokkun26/runs/20261117-0827-pv37-pv38-gv36-death-search-u1000/Pv37 \
+    --control-pins "${INPUT_DIR}/control-pins.json" \
+    --spawner-checkpoint "${INPUT_DIR}/sv24-u980.pt" \
+    --scratch "${SCRATCH_DIR}" \
+    --stop-path "${STOP_PATH}" \
+    --deadline-epoch "${DEADLINE_EPOCH}" \
+    --device cuda

@@ -349,3 +349,6 @@ Pv45 PLANNED／FORMAL NOT STARTED（2026-12-02）：[純存活 Hazard 獎勵＋�
 
 
 Pv45 正式完成（2026-12-02）：[純存活 Hazard 獎勵＋零 Entropy 逆向 KL-PPO（分支 A）結案](docs/journal/2026-12-02-1796156457-pv45-pure-hazard-zero-entropy-kl-ppo-results.txt)。完成 `W=20`（`actor_steps=0`, `EV +0.609`）＋ `U=1000 / E20`（68,980,730 frames），`train`/`final`/`supervise` 均 `exit 0`（3h30m）。`PRIMARY BEST u890 = 64.3961s` vs 舊 `Pv37 BEST u160 = 69.9656s`（差 **`−5.5695s`**，95% CI **`[−10.4816, −0.7557]`**）；`SECONDARY terminal u1000 = 67.0440s` vs 舊 `70.7227s`（差 **`−3.6786s`**，95% CI **`[−8.2487, +0.8751]`**）。零 entropy 確實完全消除 `Pv44` 的 entropy 膨脹（全程平穩於 `0.95–1.01`），但初期掉分與 ~64–67s 天花板仍在；不晉升，歷史條目保留。
+
+
+Pv46 PLANNED／FORMAL NOT STARTED（2026-12-02）：[Set-Attention 多時域純 NN（PlayerV46）＋106s 階層轉折老師（分支 B）預註冊](docs/journal/2026-12-02-1796192444-pv46-set-attention-turn-escape-dagger-ppo-preregistration.txt)與[設計規格書](docs/designs/pv46_set_attention_turn_escape_dagger_ppo.md)。全新置換不變 64 子彈 Set/Attention＋多時域 `H1/H3/H6/H12` 共享動作評分純 NN `PlayerV46` 搭配純觀測 106.33s 階層轉折逃生老師、5x 高危加權 DAgger 與短視窗純 Hazard 輔助 PPO，從零訓練 `U=1000 / E20`（`seed=17`），推論 100% 純 NN 對照保存 `Pv37 BEST u160` 與 `terminal u1000`；待 GB10 CUDA smoke 與正式啟動，歷史條目保留。
